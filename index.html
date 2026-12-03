@@ -660,11 +660,27 @@
             border-radius: 2px;
         }
 
-        .swatch-opening {
+        .swatch-max {
             width: 14px;
             height: 10px;
             border: 2px solid #3b82f6;
             background-color: transparent;
+            border-radius: 2px;
+        }
+
+        .swatch-min {
+            width: 14px;
+            height: 10px;
+            border: 1.5px dashed #f472b6;
+            background-color: transparent;
+            border-radius: 2px;
+        }
+
+        .swatch-opening {
+            width: 14px;
+            height: 10px;
+            border: 2px solid #38bdf8;
+            background-color: rgba(56, 189, 248, 0.15);
             border-radius: 2px;
         }
 
@@ -931,10 +947,12 @@
                 <!-- Schéma SVG interactif -->
                 <div class="schema-section">
                     <div class="schema-header">
-                        <span class="schema-title" id="schemaLabel">Aperçu fenêtre : Plaque INTER</span>
+                        <span class="schema-title" id="schemaLabel">Aperçu fenêtre : Fenêtre INTER</span>
                         <div class="schema-legend">
                             <span class="legend-item"><span class="swatch-bars"></span> Fenêtre</span>
-                            <span class="legend-item"><span class="swatch-opening" id="legendOpeningSwatch"></span> Ouverture fenêtre</span>
+                            <span class="legend-item"><span class="swatch-max" id="legendMaxSwatch"></span> MAX Fenêtre</span>
+                            <span class="legend-item"><span class="swatch-min"></span> MIN Fenêtre</span>
+                            <span class="legend-item"><span class="swatch-opening"></span> Ouverture fenêtre</span>
                             <span class="legend-item"><span class="swatch-mold"></span> Moule</span>
                             <span class="legend-item"><span class="swatch-sheet"></span> Débit</span>
                         </div>
@@ -1363,57 +1381,53 @@
 
         /**
          * Dessine le schéma technique à l'échelle de la fenêtre (repère 3000 × 2000 mm)
-         * avec les 4 éléments coulissants disposés en moulinette autour de l'ouverture fenêtre.
+         * avec les 4 éléments coulissants disposés en moulinette autour de l'ouverture fenêtre,
+         * ainsi que les gabarits MIN et MAX de la plaque sélectionnée.
          */
         function drawSvg(plaque, moldL_mm, moldW_mm, ouvL_mm, ouvW_mm, debitL_mm, debitW_mm) {
             const svg = document.getElementById('blueprintSvg');
             const schemaLabel = document.getElementById('schemaLabel');
-            const openingSwatch = document.getElementById('legendOpeningSwatch');
+            const maxSwatch = document.getElementById('legendMaxSwatch');
 
-            schemaLabel.textContent = `Aperçu fenêtre : Plaque ${plaque.nom} (Repère fixe ${formatVal(3000)} × ${formatVal(2000)} ${currentUnit})`;
-            openingSwatch.style.borderColor = plaque.color;
+            schemaLabel.textContent = `Aperçu fenêtre : Fenêtre ${plaque.nom} (Repère fixe ${formatVal(3000)} × ${formatVal(2000)} ${currentUnit})`;
+            maxSwatch.style.borderColor = plaque.color;
 
+            // Dimensions du viewBox SVG et échelle fixe (repère 3000 × 2000 mm)
             const vbW = 680;
             const vbH = 390;
+            const centerX = vbW / 2;
+            const centerY = vbH / 2;
+            const scale = 0.155;
 
-            const padLeft = 34;
-            const padRight = 34;
-            const padTop = 36;
-            const padBottom = 24;
-
-            const drawW = vbW - padLeft - padRight;
-            const drawH = vbH - padTop - padBottom;
-
-            // Repère fixe extérieur (3000 × 2000 mm)
-            const refMaxL = 3000;
-            const refMaxW = 2000;
-            const scale = Math.min(drawW / refMaxL, drawH / refMaxW);
-
-            const centerX = padLeft + drawW / 2;
-            const centerY = padTop + drawH / 2;
-
-            // Cadre extérieur fixe (3000 × 2000)
-            const tableW = refMaxL * scale;
-            const tableH = refMaxW * scale;
+            // Cadre extérieur de référence (3000 × 2000 mm)
+            const tableW = 3000 * scale;
+            const tableH = 2000 * scale;
             const tableX = centerX - tableW / 2;
             const tableY = centerY - tableH / 2;
 
-            // Gabarit MAX de la plaque sélectionnée (repère pointillé subtil)
+            // Coordonnées des gabarits MAX et MIN de la fenêtre sélectionnée
             const pMaxW = plaque.maxL * scale;
             const pMaxH = plaque.maxW * scale;
             const pMaxX = centerX - pMaxW / 2;
             const pMaxY = centerY - pMaxH / 2;
 
-            // Dimension de l'ouverture de la fenêtre (par défaut l'ouverture MAX de la plaque si aucune saisie)
-            const curOuvL = (ouvL_mm !== null) ? ouvL_mm : plaque.maxL;
-            const curOuvW = (ouvW_mm !== null) ? ouvW_mm : plaque.maxW;
+            const pMinW = plaque.minL * scale;
+            const pMinH = plaque.minW * scale;
+            const pMinX = centerX - pMinW / 2;
+            const pMinY = centerY - pMinH / 2;
 
-            const openW = Math.min(curOuvL * scale, tableW - 12);
-            const openH = Math.min(curOuvW * scale, tableH - 12);
+            // Ouverture active de la fenêtre (dimension intermédiaire par défaut en attente de saisie)
+            const activeOpenL = (ouvL_mm !== null) ? ouvL_mm : Math.round((plaque.minL + plaque.maxL) / 2);
+            const activeOpenW = (ouvW_mm !== null) ? ouvW_mm : Math.round((plaque.minW + plaque.maxW) / 2);
+
+            const rawOpenW = activeOpenL * scale;
+            const rawOpenH = activeOpenW * scale;
+            const openW = Math.min(tableW, Math.max(0, rawOpenW));
+            const openH = Math.min(tableH, Math.max(0, rawOpenH));
             const openX = centerX - openW / 2;
             const openY = centerY - openH / 2;
 
-            // Calcul géométrique des 4 pans de la fenêtre disposés en moulinette (pinwheel)
+            // Géométrie des 4 pans de la fenêtre disposés en moulinette
             const barLeftW = Math.max(0, openX - tableX);
             const barTopW = Math.max(0, (tableX + tableW) - openX);
             const barTopH = Math.max(0, openY - tableY);
@@ -1421,6 +1435,30 @@
             const barRightH = Math.max(0, (tableY + tableH) - openY);
             const barBottomW = Math.max(0, (openX + openW) - tableX);
             const barBottomH = Math.max(0, (tableY + tableH) - (openY + openH));
+
+            // Repères visuels communs : MAX Fenêtre et MIN Fenêtre (toujours visibles)
+            const maxLabelY = Math.max(17, pMaxY - 5);
+            const minLabelY = pMinY + pMinH - 6;
+
+            const limitsOverlaySvg = `
+                <!-- Gabarit MAX de la fenêtre -->
+                <rect x="${pMaxX}" y="${pMaxY}" width="${pMaxW}" height="${pMaxH}"
+                      fill="none" stroke="${plaque.color}" stroke-width="2.2" />
+                <rect x="${pMaxX + 4}" y="${maxLabelY - 11}" width="204" height="15" rx="3"
+                      fill="#080a0f" fill-opacity="0.92" stroke="${plaque.color}" stroke-opacity="0.5" stroke-width="0.8" />
+                <text x="${pMaxX + 10}" y="${maxLabelY}" fill="${plaque.color}" font-family="monospace" font-size="10" font-weight="800" text-anchor="start">
+                    MAX Fenêtre : ${formatVal(plaque.maxL)} × ${formatVal(plaque.maxW)} ${currentUnit}
+                </text>
+
+                <!-- Gabarit MIN de la fenêtre -->
+                <rect x="${pMinX}" y="${pMinY}" width="${pMinW}" height="${pMinH}"
+                      fill="none" stroke="#f472b6" stroke-width="1.8" stroke-dasharray="6 4" />
+                <rect x="${pMinX + 4}" y="${minLabelY - 11}" width="198" height="15" rx="3"
+                      fill="#080a0f" fill-opacity="0.92" stroke="#f472b6" stroke-opacity="0.45" stroke-width="0.8" />
+                <text x="${pMinX + 10}" y="${minLabelY}" fill="#f472b6" font-family="monospace" font-size="10" font-weight="800" text-anchor="start">
+                    MIN Fenêtre : ${formatVal(plaque.minL)} × ${formatVal(plaque.minW)} ${currentUnit}
+                </text>
+            `;
 
             let dynamicOverlaySvg = '';
             if (moldL_mm !== null && moldW_mm !== null && ouvL_mm !== null && ouvW_mm !== null) {
@@ -1435,31 +1473,35 @@
                 const dY = centerY - dH / 2;
 
                 const fitsInPlaque = (ouvL_mm <= plaque.maxL && ouvW_mm <= plaque.maxW && ouvL_mm >= plaque.minL && ouvW_mm >= plaque.minW);
-                const openStroke = fitsInPlaque ? plaque.color : '#ef4444';
-
-                const labelY = Math.max(18, dY - 9);
+                const openStroke = fitsInPlaque ? '#38bdf8' : '#ef4444';
+                const openLabelY = Math.max(17, openY - 5);
+                const isCoincident = (Math.abs(ouvL_mm - moldL_mm) < 0.1 && Math.abs(ouvW_mm - moldW_mm) < 0.1);
 
                 dynamicOverlaySvg = `
-                    <!-- Contour MAX de la plaque (repère discret) -->
-                    <rect x="${pMaxX}" y="${pMaxY}" width="${pMaxW}" height="${pMaxH}"
-                          fill="none" stroke="${plaque.color}" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="5 5" />
+                    ${limitsOverlaySvg}
 
                     <!-- Débit (chevauchant la fenêtre : +3 cm/côté L, +2,5 cm/côté l) -->
                     <rect x="${dX}" y="${dY}" width="${dW}" height="${dH}"
-                          fill="rgba(16, 185, 129, 0.08)" stroke="#34d399" stroke-width="2" stroke-dasharray="7 4" rx="2" />
+                          fill="rgba(16, 185, 129, 0.08)" stroke="#34d399" stroke-width="1.8" stroke-dasharray="7 4" rx="2" />
 
-                    <!-- Cadre exact de l'Ouverture fenêtre -->
+                    <!-- Cadre exact de l'Ouverture fenêtre (cyan haute visibilité) -->
                     <rect x="${openX}" y="${openY}" width="${openW}" height="${openH}"
-                          fill="none" stroke="${openStroke}" stroke-width="2.6" />
+                          fill="rgba(56, 189, 248, 0.08)" stroke="${openStroke}" stroke-width="2.6" />
+                    <rect x="${openX + openW - 94}" y="${openLabelY - 11}" width="90" height="15" rx="3"
+                          fill="#080a0f" fill-opacity="0.94" stroke="${openStroke}" stroke-opacity="0.7" stroke-width="0.9" />
+                    <text x="${openX + openW - 49}" y="${openLabelY}" fill="${openStroke}" font-family="monospace" font-size="9.5" font-weight="800" text-anchor="middle">
+                        OUV. FENÊTRE
+                    </text>
 
-                    <!-- Bloc Moule centré dans l'ouverture fenêtre -->
+                    <!-- Bloc Moule centré dans l'ouverture fenêtre (pointillé si tolérance = 0 pour laisser voir l'ouverture) -->
                     <rect x="${mX}" y="${mY}" width="${mW}" height="${mH}"
-                          fill="rgba(245, 158, 11, 0.22)" stroke="#fbbf24" stroke-width="1.8" rx="2" />
+                          fill="rgba(245, 158, 11, 0.22)" stroke="#fbbf24" stroke-width="1.8"
+                          ${isCoincident ? 'stroke-dasharray="5 3"' : ''} rx="2" />
 
                     <!-- Cartouche central des cotes (haute lisibilité) -->
                     <rect x="${centerX - 118}" y="${centerY - 30}" width="236" height="60" rx="8"
                           fill="#090c12" fill-opacity="0.95" stroke="${openStroke}" stroke-width="1.5" />
-                    <text x="${centerX}" y="${centerY - 11}" fill="#ffffff" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
+                    <text x="${centerX}" y="${centerY - 11}" fill="${openStroke}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
                         Ouv. fenêtre : ${formatVal(ouvL_mm)} × ${formatVal(ouvW_mm)} ${currentUnit}
                     </text>
                     <text x="${centerX}" y="${centerY + 5}" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
@@ -1468,22 +1510,16 @@
                     <text x="${centerX}" y="${centerY + 21}" fill="#34d399" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
                         Débit : ${formatVal(debitL_mm)} × ${formatVal(debitW_mm)} ${currentUnit}
                     </text>
-
-                    <!-- Cote Débit au-dessus du gabarit -->
-                    <rect x="${centerX - 96}" y="${labelY - 12}" width="192" height="17" rx="4" fill="#080a0f" fill-opacity="0.9" />
-                    <text x="${centerX}" y="${labelY}" fill="#34d399" font-family="monospace" font-size="11" font-weight="800" text-anchor="middle">
-                        Débit : ${formatVal(debitL_mm)} × ${formatVal(debitW_mm)} ${currentUnit}
-                    </text>
                 `;
             } else {
                 dynamicOverlaySvg = `
-                    <!-- Contour MAX de la plaque sélectionnée -->
-                    <rect x="${openX}" y="${openY}" width="${openW}" height="${openH}"
-                          fill="none" stroke="${plaque.color}" stroke-width="2.6" />
-                    <rect x="${centerX - 165}" y="${centerY - 15}" width="330" height="30" rx="7"
-                          fill="#090c12" fill-opacity="0.92" stroke="${plaque.color}" stroke-width="1.2" />
+                    ${limitsOverlaySvg}
+
+                    <!-- Cartouche d'information en attente -->
+                    <rect x="${centerX - 170}" y="${centerY - 15}" width="340" height="30" rx="7"
+                          fill="#090c12" fill-opacity="0.94" stroke="${plaque.color}" stroke-width="1.2" />
                     <text x="${centerX}" y="${centerY + 4}" fill="#e2e8f0" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle">
-                        Plaque ${plaque.nom} — Ouverture MAX : ${formatVal(plaque.maxL)} × ${formatVal(plaque.maxW)} ${currentUnit}
+                        Fenêtre ${plaque.nom} — MIN ${formatVal(plaque.minL)}×${formatVal(plaque.minW)} à MAX ${formatVal(plaque.maxL)}×${formatVal(plaque.maxW)} ${currentUnit}
                     </text>
                 `;
             }
