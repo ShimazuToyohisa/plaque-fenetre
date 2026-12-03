@@ -443,6 +443,37 @@
             min-width: 215px;
         }
 
+        .verdict-debit {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1.5px solid rgba(16, 185, 129, 0.45);
+            border-radius: 12px;
+            padding: 12px 15px;
+            min-width: 235px;
+            margin-left: auto;
+        }
+
+        .debit-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--color-petit);
+            margin-bottom: 4px;
+        }
+
+        .debit-main-val {
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #f1f5f9;
+            margin-bottom: 4px;
+        }
+
+        .debit-sub {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
         .metric-label {
             font-size: 0.68rem;
             font-weight: 700;
@@ -851,8 +882,6 @@
                             <th>Plaque</th>
                             <th>Cotes MIN (L × l)</th>
                             <th>Cotes MAX (L × l)</th>
-                            <th>Marges restantes / Écart exact</th>
-                            <th style="text-align: right;">Statut</th>
                         </tr>
                     </thead>
                     <tbody id="platesTableBody"></tbody>
@@ -1131,6 +1160,14 @@
                 const halfRemL = recommended.remL / 2;
                 const halfRemW = recommended.remW / 2;
 
+                // Calcul de la taille de débit recommandée à partir de l'ouverture MAX de la plaque :
+                // +3 cm (+30 mm) de chaque côté en longueur => +60 mm (+6 cm) au total sur L
+                // +2,5 cm (+25 mm) de chaque côté en largeur => +50 mm (+5 cm) au total sur l
+                const addDebitLMm = 60;
+                const addDebitWMm = 50;
+                const debitLMm = p.maxL + addDebitLMm;
+                const debitWMm = p.maxW + addDebitWMm;
+
                 const badges = [];
                 if (recommended.isRotated) {
                     badges.push(`
@@ -1165,23 +1202,27 @@
                                 <span class="verdict-pill ${p.pillClass}">Plaque Recommandée (Marge Max)</span>
                                 <div class="verdict-name-row">
                                     <span class="verdict-name ${p.textClass}">${p.nom}</span>
-                                    <span class="verdict-dims mono">Moule : ${formatVal(recommended.usedL)} × ${formatVal(recommended.usedW)} ${currentUnit}</span>
                                 </div>
-                                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px;" class="mono">
-                                    Plage ${p.nom} : ${formatVal(p.minL)}×${formatVal(p.minW)} min → ${formatVal(p.maxL)}×${formatVal(p.maxW)} max (${currentUnit})
+
+                                <div class="verdict-metrics" style="margin-top: 12px;">
+                                    <div class="metric-label">Marges de manœuvre (vs MAX)</div>
+                                    <div class="metric-val mono">
+                                        L : +${formatVal(recommended.remL)} ${currentUnit} <span style="color:var(--text-muted)">|</span> l : +${formatVal(recommended.remW)} ${currentUnit}
+                                    </div>
+                                    <div class="metric-sub mono">
+                                        Par côté : ~${formatVal(halfRemL)} ${currentUnit} (L) • ~${formatVal(halfRemW)} ${currentUnit} (l)
+                                    </div>
                                 </div>
                             </div>
 
-                            <div class="verdict-metrics">
-                                <div class="metric-label">Marges de manœuvre (vs MAX)</div>
-                                <div class="metric-val mono">
-                                    L : +${formatVal(recommended.remL)} ${currentUnit} <span style="color:var(--text-muted)">|</span> l : +${formatVal(recommended.remW)} ${currentUnit}
+                            <div class="verdict-debit">
+                                <div class="debit-title">Taille de débit recommandée</div>
+                                <div class="debit-main-val mono">
+                                    ${formatVal(debitLMm)} × ${formatVal(debitWMm)} ${currentUnit}
                                 </div>
-                                <div class="metric-sub mono">
-                                    Par côté : ~${formatVal(halfRemL)} ${currentUnit} (L) • ~${formatVal(halfRemW)} ${currentUnit} (l)
-                                </div>
-                                <div class="metric-sub mono" style="margin-top: 5px; color: #cbd5e1;">
-                                    Occupation fenêtre : <strong>${recommended.occupancyPct}%</strong>
+                                <div class="debit-sub mono">
+                                    Longueur : ${formatVal(p.maxL)} + ${formatVal(addDebitLMm)} ${currentUnit} (+3 cm / côté)<br>
+                                    Largeur : ${formatVal(p.maxW)} + ${formatVal(addDebitWMm)} ${currentUnit} (+2,5 cm / côté)
                                 </div>
                             </div>
                         </div>
@@ -1228,42 +1269,13 @@
         function renderTable(evaluations, recommendedId, previewedId) {
             const tbody = document.getElementById('platesTableBody');
 
-            tbody.innerHTML = PLAQUES.map((plaque, idx) => {
-                const ev = evaluations ? evaluations[idx] : null;
+            tbody.innerHTML = PLAQUES.map((plaque) => {
                 const isRec = (recommendedId === plaque.id);
                 const isPrev = (previewedId === plaque.id);
 
                 let rowClasses = [];
                 if (isRec) rowClasses.push('row-recommended');
                 if (isPrev) rowClasses.push('row-previewed');
-
-                let detailCell = `<span style="color: var(--text-muted);" class="mono">—</span>`;
-                let statusBadge = `<span class="status-tag tag-wait mono">En attente</span>`;
-
-                if (ev) {
-                    if (ev.isCompatible) {
-                        detailCell = `
-                            <span class="mono" style="font-size: 0.82rem; color: #cbd5e1;">
-                                Marge L: <strong style="color: #10b981;">+${formatVal(ev.remL)} ${currentUnit}</strong>
-                                <span style="color: var(--text-muted); margin: 0 6px;">|</span>
-                                l: <strong style="color: #10b981;">+${formatVal(ev.remW)} ${currentUnit}</strong>
-                            </span>
-                        `;
-                        if (isRec) {
-                            statusBadge = `<span class="status-tag tag-rec">✓ Recommandé</span>`;
-                        } else {
-                            statusBadge = `<span class="status-tag tag-ok">Compatible</span>`;
-                        }
-                    } else {
-                        detailCell = `
-                            <span class="mono" style="font-size: 0.8rem; color: #fca5a5;">
-                                ${ev.issues.join(' • ')}
-                            </span>
-                        `;
-                        const koLabel = ev.statusType === 'too-small' ? 'Trop petit' : 'Trop grand';
-                        statusBadge = `<span class="status-tag tag-ko">${koLabel}</span>`;
-                    }
-                }
 
                 return `
                     <tr class="${rowClasses.join(' ')}" onclick="selectPlatePreview('${plaque.id}')" title="Cliquer pour afficher le gabarit ${plaque.nom}">
@@ -1279,8 +1291,6 @@
                         <td class="mono" style="color: var(--text-primary); font-weight: 600;">
                             ${formatVal(plaque.maxL)} × ${formatVal(plaque.maxW)} ${currentUnit}
                         </td>
-                        <td>${detailCell}</td>
-                        <td style="text-align: right;">${statusBadge}</td>
                     </tr>
                 `;
             }).join('');
