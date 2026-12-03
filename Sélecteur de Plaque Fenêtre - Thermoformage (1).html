@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sélecteur Plaque Fenêtre — Thermoformage</title>
+    <style>
+        /* ==========================================================================
+           VARIABLES & RESET INDUSTRIEL (100% AUTONOME / HORS-LIGNE)
+           ========================================================================== */
+        :root {
+            --bg-main: #0b0e14;
+            --bg-card: #131722;
+            --bg-input: #080a0f;
+            --bg-hover: #1a2030;
+            --border-color: #232a3b;
+            --border-focus: #3b82f6;
+
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+
+            --color-petit: #10b981;
+            --color-petit-bg: rgba(16, 185, 129, 0.12);
+            --color-petit-border: rgba(16, 185, 129, 0.45);
+
+            --color-inter: #3b82f6;
+            --color-inter-bg: rgba(59, 130, 246, 0.12);
+            --color-inter-border: rgba(59, 130, 246, 0.45);
+
+            --color-grand: #8b5cf6;
+            --color-grand-bg: rgba(139, 92, 246, 0.12);
+            --color-grand-border: rgba(139, 92, 246, 0.45);
+
+            --color-error: #ef4444;
+            --color-error-bg: rgba(239, 68, 68, 0.12);
+            --color-error-border: rgba(239, 68, 68, 0.45);
+
+            --color-warn: #f59e0b;
+
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Protection stricte contre les SVG géants sans CSS externe */
+        .icon-svg {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            min-height: 20px;
+            max-width: 22px;
+            max-height: 22px;
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        .icon-svg-sm {
+            width: 16px;
+            height: 16px;
+            min-width: 16px;
+            min-height: 16px;
+            max-width: 18px;
+            max-height: 18px;
+            display: inline-block;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+
+        .mono {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ==========================================================================
+           EN-TÊTE (HEADER)
+           ========================================================================== */
+        .app-header {
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.14);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .brand-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        .btn-reset {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 14px;
+            border-radius: 10px;
+            background-color: #1c2232;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+        }
+
+        .btn-reset:hover {
+            background-color: #262f45;
+        }
+
+        .btn-reset:active {
+            transform: scale(0.97);
+        }
+
+        /* ==========================================================================
+           CONTENEUR & GRILLE PRINCIPALE
+           ========================================================================== */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        @media (min-width: 920px) {
+            .main-grid {
+                grid-template-columns: 420px 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--color-inter);
+            display: inline-block;
+        }
+
+        .unit-pill {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        /* ==========================================================================
+           FORMULAIRE DE SAISIE (COLONNE GAUCHE)
+           ========================================================================== */
+        .input-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #cbd5e1;
+            margin-bottom: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .dim-input {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px 52px 14px 16px;
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .dim-input::placeholder {
+            color: #334155;
+            font-weight: 500;
+        }
+
+        .dim-input:focus {
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+        }
+
+        .dim-input-sm {
+            font-size: 1.15rem;
+            padding: 10px 48px 10px 14px;
+            border-radius: 10px;
+        }
+
+        /* Suppression des flèches natives sur input number */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .input-suffix {
+            position: absolute;
+            right: 16px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .divider {
+            height: 1px;
+            background-color: var(--border-color);
+            margin: 18px 0;
+        }
+
+        .presets-label {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .btn-preset {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            padding: 8px 10px;
+            color: #cbd5e1;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .btn-preset:hover {
+            background-color: var(--bg-hover);
+            border-color: #3b4764;
+            color: #ffffff;
+        }
+
+        .btn-preset:active {
+            transform: scale(0.98);
+        }
+
+        /* ==========================================================================
+           RÉSULTAT & SCHÉMA SVG (COLONNE DROITE)
+           ========================================================================== */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .empty-state {
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+            padding: 36px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 195px;
+        }
+
+        .empty-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+
+        .empty-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+        }
+
+        .empty-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            max-width: 440px;
+        }
+
+        /* Carte de verdict colorée */
+        .verdict-box {
+            border-radius: 14px;
+            padding: 20px;
+            border: 2px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .verdict-petit {
+            background-color: var(--color-petit-bg);
+            border-color: var(--color-petit-border);
+        }
+        .verdict-inter {
+            background-color: var(--color-inter-bg);
+            border-color: var(--color-inter-border);
+        }
+        .verdict-grand {
+            background-color: var(--color-grand-bg);
+            border-color: var(--color-grand-border);
+        }
+        .verdict-error {
+            background-color: var(--color-error-bg);
+            border-color: var(--color-error-border);
+        }
+
+        .verdict-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .verdict-pill {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            padding: 4px 10px;
+            border-radius: 6px;
+            color: #0b0e14;
+            margin-bottom: 8px;
+        }
+
+        .pill-petit { background-color: var(--color-petit); }
+        .pill-inter { background-color: var(--color-inter); color: #ffffff; }
+        .pill-grand { background-color: var(--color-grand); color: #ffffff; }
+        .pill-error { background-color: var(--color-error); color: #ffffff; }
+
+        .verdict-name-row {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .verdict-name {
+            font-size: 2.5rem;
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+        }
+
+        .text-petit { color: var(--color-petit); }
+        .text-inter { color: #60a5fa; }
+        .text-grand { color: #a78bfa; }
+        .text-error { color: #f87171; }
+
+        .verdict-dims {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .verdict-metrics {
+            background-color: rgba(11, 14, 20, 0.85);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 14px;
+            min-width: 215px;
+        }
+
+        .metric-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .metric-val {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .metric-sub {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            margin-top: 3px;
+        }
+
+        .badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .info-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background-color: rgba(11, 14, 20, 0.85);
+            border: 1px solid var(--border-color);
+            color: #e2e8f0;
+        }
+
+        .chip-warn {
+            border-color: rgba(245, 158, 11, 0.4);
+            color: #fbbf24;
+        }
+
+        .error-list {
+            list-style: none;
+            margin-top: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .error-item {
+            background-color: rgba(11, 14, 20, 0.85);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.82rem;
+        }
+
+        /* Zone Schéma SVG */
+        .schema-section {
+            border-top: 1px solid var(--border-color);
+            padding-top: 18px;
+        }
+
+        .schema-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .schema-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+        }
+
+        .schema-legend {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 14px;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .swatch-max {
+            width: 14px;
+            height: 10px;
+            border: 1.5px solid #64748b;
+            background-color: #131722;
+            border-radius: 2px;
+        }
+
+        .swatch-min {
+            width: 14px;
+            height: 10px;
+            border: 1.5px dashed #f59e0b;
+            border-radius: 2px;
+        }
+
+        .swatch-mold {
+            width: 14px;
+            height: 10px;
+            border-radius: 2px;
+            border: 1.5px solid var(--color-petit);
+            background-color: rgba(16, 185, 129, 0.35);
+        }
+
+        .svg-container {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        #blueprintSvg {
+            width: 100%;
+            height: auto;
+            max-height: 290px;
+            display: block;
+            user-select: none;
+        }
+
+        /* ==========================================================================
+           TABLEAU RÉCAPITULATIF DES PLAQUES
+           ========================================================================== */
+        .table-card {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .table-card-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-hint {
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        thead th {
+            background-color: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background-color: var(--bg-hover);
+        }
+
+        tbody tr.row-recommended {
+            background-color: rgba(16, 185, 129, 0.08);
+        }
+
+        tbody tr.row-previewed {
+            outline: 1px solid rgba(255, 255, 255, 0.25);
+            outline-offset: -1px;
+        }
+
+        tbody td {
+            padding: 14px 20px;
+            font-size: 0.88rem;
+            vertical-align: middle;
+        }
+
+        .plate-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 0.92rem;
+            letter-spacing: 0.03em;
+        }
+
+        .plate-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        .status-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 7px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .tag-rec {
+            background-color: var(--color-petit);
+            color: #0b0e14;
+            font-weight: 800;
+        }
+
+        .tag-ok {
+            background-color: rgba(59, 130, 246, 0.16);
+            color: #60a5fa;
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+
+        .tag-ko {
+            background-color: rgba(239, 68, 68, 0.14);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .tag-wait {
+            background-color: var(--bg-input);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        /* ==========================================================================
+           PIED DE PAGE
+           ========================================================================== */
+        .app-footer {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 28px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.76rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-badge">
+                    <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <rect x="7" y="8" width="10" height="8" rx="1" stroke-dasharray="2 2"></rect>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Sélecteur Plaque Fenêtre — Thermoformage</h1>
+                    <p class="brand-sub">Calcul de gabarit moule • Mode atelier autonome (hors-ligne)</p>
+                </div>
+            </div>
+
+            <button type="button" class="btn-reset" onclick="resetCalculator()" title="Effacer les cotes">
+                <svg class="icon-svg-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Réinitialiser</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="container">
+
+        <div class="main-grid">
+            <!-- PANNEAU DE SAISIE (GAUCHE) -->
+            <section class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <span class="dot-indicator"></span>
+                        Dimensions du moule
+                    </h2>
+                    <span class="unit-pill mono">Unité : mm</span>
+                </div>
+
+                <div class="input-stack">
+                    <div class="field-group">
+                        <label for="inputLongueur">Longueur du moule (mm)</label>
+                        <div class="input-wrapper">
+                            <input
+                                type="number"
+                                id="inputLongueur"
+                                class="dim-input"
+                                inputmode="numeric"
+                                min="1"
+                                max="9999"
+                                placeholder="Ex: 1850"
+                                oninput="onInputChanged()"
+                            >
+                            <span class="input-suffix">mm</span>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="inputLargeur">Largeur du moule (mm)</label>
+                        <div class="input-wrapper">
+                            <input
+                                type="number"
+                                id="inputLargeur"
+                                class="dim-input"
+                                inputmode="numeric"
+                                min="1"
+                                max="9999"
+                                placeholder="Ex: 900"
+                                oninput="onInputChanged()"
+                            >
+                            <span class="input-suffix">mm</span>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label for="inputMarge">Marge périphérique par côté (mm) <span style="color: var(--text-muted); font-weight: 400;">— optionnel</span></label>
+                        <div class="input-wrapper">
+                            <input
+                                type="number"
+                                id="inputMarge"
+                                class="dim-input dim-input-sm"
+                                inputmode="numeric"
+                                min="0"
+                                max="500"
+                                value="0"
+                                oninput="onInputChanged()"
+                            >
+                            <span class="input-suffix">mm / côté</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider"></div>
+
+                <div>
+                    <p class="presets-label">Tests rapides atelier :</p>
+                    <div class="presets-grid">
+                        <button type="button" class="btn-preset" onclick="applyPreset(1500, 850)">1500 × 850 mm</button>
+                        <button type="button" class="btn-preset" onclick="applyPreset(2100, 1100)">2100 × 1100 mm</button>
+                        <button type="button" class="btn-preset" onclick="applyPreset(2500, 1650)">2500 × 1650 mm</button>
+                        <button type="button" class="btn-preset" onclick="applyPreset(3100, 1500)">3100 × 1500 mm</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PANNEAU RÉSULTAT + SCHÉMA À L'ÉCHELLE (DROITE) -->
+            <section class="card right-panel">
+                <!-- Carte de Verdict -->
+                <div id="verdictContainer"></div>
+
+                <!-- Schéma SVG interactif -->
+                <div class="schema-section">
+                    <div class="schema-header">
+                        <span class="schema-title" id="schemaLabel">Aperçu gabarit à l'échelle (Repère 3000 × 2000 mm)</span>
+                        <div class="schema-legend">
+                            <span class="legend-item"><span class="swatch-max"></span> MAX Plaque</span>
+                            <span class="legend-item"><span class="swatch-min"></span> MIN Plaque</span>
+                            <span class="legend-item"><span class="swatch-mold" id="legendMoldSwatch"></span> Moule</span>
+                        </div>
+                    </div>
+                    <div class="svg-container">
+                        <svg id="blueprintSvg" viewBox="0 0 680 390" role="img" aria-label="Schéma technique à l'échelle"></svg>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- TABLEAU RÉCAPITULATIF DES 3 PLAQUES -->
+        <section class="card table-card">
+            <div class="table-card-header">
+                <h2 class="card-title">
+                    <svg class="icon-svg-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                    </svg>
+                    Référentiel des Plaques Fenêtres (Cotes MIN / MAX)
+                </h2>
+                <span class="table-hint">Cliquez sur une ligne pour prévisualiser la plaque sur le schéma</span>
+            </div>
+
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Plaque</th>
+                            <th>Cotes MIN (L × l)</th>
+                            <th>Cotes MAX (L × l)</th>
+                            <th>Marges restantes / Écart exact</th>
+                            <th style="text-align: right;">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody id="platesTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="app-footer">
+        <span>Priorité automatique : PETIT &gt; INTER &gt; GRAND (optimisation chute matière)</span>
+        <span class="mono">100% Autonome • Aucune connexion requise</span>
+    </footer>
+
+    <script>
+        /**
+         * Données exactes des plaques fenêtres (en mm)
+         */
+        const PLAQUES = [
+            {
+                id: 'PETIT',
+                nom: 'PETIT',
+                minL: 1240,
+                minW: 705,
+                maxL: 2210,
+                maxW: 1220,
+                color: '#10b981',
+                fillRgba: 'rgba(16, 185, 129, 0.24)',
+                verdictClass: 'verdict-petit',
+                pillClass: 'pill-petit',
+                textClass: 'text-petit'
+            },
+            {
+                id: 'INTER',
+                nom: 'INTER',
+                minL: 1960,
+                minW: 950,
+                maxL: 2960,
+                maxW: 1460,
+                color: '#3b82f6',
+                fillRgba: 'rgba(59, 130, 246, 0.24)',
+                verdictClass: 'verdict-inter',
+                pillClass: 'pill-inter',
+                textClass: 'text-inter'
+            },
+            {
+                id: 'GRAND',
+                nom: 'GRAND',
+                minL: 2000,
+                minW: 1450,
+                maxL: 2996,
+                maxW: 1996,
+                color: '#8b5cf6',
+                fillRgba: 'rgba(139, 92, 246, 0.24)',
+                verdictClass: 'verdict-grand',
+                pillClass: 'pill-grand',
+                textClass: 'text-grand'
+            }
+        ];
+
+        // Plaque sélectionnée manuellement au clic sur le tableau (null = sélection auto)
+        let manualPreviewPlateId = null;
+
+        /**
+         * Déclenché à chaque modification des champs numériques
+         */
+        function onInputChanged() {
+            manualPreviewPlateId = null;
+            updateApp();
+        }
+
+        /**
+         * Applique un préréglage rapide
+         */
+        function applyPreset(l, w) {
+            document.getElementById('inputLongueur').value = l;
+            document.getElementById('inputLargeur').value = w;
+            manualPreviewPlateId = null;
+            updateApp();
+        }
+
+        /**
+         * Réinitialise le calculateur
+         */
+        function resetCalculator() {
+            document.getElementById('inputLongueur').value = '';
+            document.getElementById('inputLargeur').value = '';
+            document.getElementById('inputMarge').value = '0';
+            manualPreviewPlateId = null;
+            document.getElementById('inputLongueur').focus();
+            updateApp();
+        }
+
+        /**
+         * Permet de cliquer sur une ligne du tableau pour afficher cette plaque sur le schéma
+         */
+        function selectPlatePreview(plateId) {
+            manualPreviewPlateId = plateId;
+            updateApp();
+        }
+
+        /**
+         * Évalue une plaque pour les cotes effectives (L_eff, l_eff)
+         */
+        function evaluatePlate(plaque, L_eff, l_eff) {
+            const diffMinL = L_eff - plaque.minL;
+            const diffMinW = l_eff - plaque.minW;
+            const diffMaxL = plaque.maxL - L_eff;
+            const diffMaxW = plaque.maxW - l_eff;
+
+            const isCompatible = (diffMinL >= 0 && diffMinW >= 0 && diffMaxL >= 0 && diffMaxW >= 0);
+
+            const issues = [];
+            if (diffMinL < 0) issues.push(`${diffMinL} mm sur L (trop petit, min ${plaque.minL})`);
+            if (diffMinW < 0) issues.push(`${diffMinW} mm sur l (trop étroit, min ${plaque.minW})`);
+            if (diffMaxL < 0) issues.push(`+${Math.abs(diffMaxL)} mm sur L (dépasse MAX ${plaque.maxL})`);
+            if (diffMaxW < 0) issues.push(`+${Math.abs(diffMaxW)} mm sur l (dépasse MAX ${plaque.maxW})`);
+
+            // Calcul du taux d'occupation de surface par rapport au MAX de la plaque
+            const moldArea = L_eff * l_eff;
+            const plateMaxArea = plaque.maxL * plaque.maxW;
+            const occupancyPct = Math.round((moldArea / plateMaxArea) * 1000) / 10;
+
+            return {
+                plaque,
+                isCompatible,
+                issues,
+                remL: diffMaxL,
+                remW: diffMaxW,
+                occupancyPct
+            };
+        }
+
+        /**
+         * Met à jour l'ensemble de l'interface (Verdict, Schéma SVG, Tableau)
+         */
+        function updateApp() {
+            const rawL = parseFloat(document.getElementById('inputLongueur').value);
+            const rawW = parseFloat(document.getElementById('inputLargeur').value);
+            const rawMarge = parseFloat(document.getElementById('inputMarge').value);
+
+            const marge = (!isNaN(rawMarge) && rawMarge > 0) ? Math.round(rawMarge) : 0;
+            const hasValidDims = (!isNaN(rawL) && !isNaN(rawW) && rawL > 0 && rawW > 0);
+
+            const verdictContainer = document.getElementById('verdictContainer');
+
+            if (!hasValidDims) {
+                // État en attente
+                verdictContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon-box">
+                            <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div class="empty-title">En attente des dimensions du moule</div>
+                        <p class="empty-desc">
+                            Saisissez la Longueur et la Largeur à gauche. Le calculateur orientera automatiquement le moule et sélectionnera la plaque la plus compacte (<strong style="color:#10b981">PETIT</strong>, <strong style="color:#60a5fa">INTER</strong> ou <strong style="color:#a78bfa">GRAND</strong>).
+                        </p>
+                    </div>
+                `;
+
+                const previewPlaque = PLAQUES.find(p => p.id === manualPreviewPlateId) || PLAQUES[1];
+                renderTable(null, null, previewPlaque.id);
+                drawSvg(previewPlaque, null, null, false);
+                return;
+            }
+
+            // Normalisation automatique de l'orientation
+            const isRotated = rawW > rawL;
+            const L_eff = Math.round(Math.max(rawL, rawW) + 2 * marge);
+            const l_eff = Math.round(Math.min(rawL, rawW) + 2 * marge);
+
+            // Évaluation dans l'ordre de priorité PETIT > INTER > GRAND
+            const evaluations = PLAQUES.map(p => evaluatePlate(p, L_eff, l_eff));
+            const compatibles = evaluations.filter(ev => ev.isCompatible);
+            const recommended = compatibles.length > 0 ? compatibles[0] : null;
+            const otherCompatibles = compatibles.slice(1);
+
+            // Détermination de la plaque à afficher sur le schéma SVG
+            let activePlaque = null;
+            if (manualPreviewPlateId) {
+                activePlaque = PLAQUES.find(p => p.id === manualPreviewPlateId);
+            } else if (recommended) {
+                activePlaque = recommended.plaque;
+            } else {
+                // Si hors gabarit, afficher la plaque GRAND par défaut pour visualiser le dépassement
+                activePlaque = PLAQUES[2];
+            }
+
+            // Rendu de la carte de verdict
+            if (recommended) {
+                const p = recommended.plaque;
+                const halfRemL = Math.floor(recommended.remL / 2);
+                const halfRemW = Math.floor(recommended.remW / 2);
+
+                const badges = [];
+                if (isRotated) {
+                    badges.push(`
+                        <span class="info-chip chip-warn">
+                            <svg class="icon-svg-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Rotation 90° appliquée (${L_eff} mm en Longueur)
+                        </span>
+                    `);
+                }
+                if (marge > 0) {
+                    badges.push(`
+                        <span class="info-chip mono">
+                            Marge incluse : +${marge} mm / côté
+                        </span>
+                    `);
+                }
+                if (otherCompatibles.length > 0) {
+                    const names = otherCompatibles.map(c => c.plaque.nom).join(' et ');
+                    badges.push(`
+                        <span class="info-chip">
+                            Compatible aussi avec <strong style="color:#ffffff;">${names}</strong>
+                        </span>
+                    `);
+                }
+
+                verdictContainer.innerHTML = `
+                    <div class="verdict-box ${p.verdictClass}">
+                        <div class="verdict-top">
+                            <div>
+                                <span class="verdict-pill ${p.pillClass}">Plaque Recommandée</span>
+                                <div class="verdict-name-row">
+                                    <span class="verdict-name ${p.textClass}">${p.nom}</span>
+                                    <span class="verdict-dims mono">Moule : ${L_eff} × ${l_eff} mm</span>
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px;" class="mono">
+                                    Plage ${p.nom} : ${p.minL}×${p.minW} min → ${p.maxL}×${p.maxW} max
+                                </div>
+                            </div>
+
+                            <div class="verdict-metrics">
+                                <div class="metric-label">Marges restantes (vs MAX)</div>
+                                <div class="metric-val mono">
+                                    L : +${recommended.remL} mm <span style="color:var(--text-muted)">|</span> l : +${recommended.remW} mm
+                                </div>
+                                <div class="metric-sub mono">
+                                    Par côté : ~${halfRemL} mm (L) • ~${halfRemW} mm (l)
+                                </div>
+                                <div class="metric-sub mono" style="margin-top: 5px; color: #cbd5e1;">
+                                    Occupation fenêtre : <strong>${recommended.occupancyPct}%</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${badges.length > 0 ? `<div class="badges-row">${badges.join('')}</div>` : ''}
+                    </div>
+                `;
+            } else {
+                // HORS GABARIT
+                const errorsHtml = evaluations.map(ev => `
+                    <li class="error-item">
+                        <strong style="color: #f1f5f9;">${ev.plaque.nom}</strong>
+                        <span class="mono" style="color: #fca5a5;">${ev.issues.join(' • ')}</span>
+                    </li>
+                `).join('');
+
+                verdictContainer.innerHTML = `
+                    <div class="verdict-box verdict-error">
+                        <div class="verdict-top">
+                            <div>
+                                <span class="verdict-pill pill-error">Alerte Dimensions</span>
+                                <div class="verdict-name-row">
+                                    <span class="verdict-name text-error">HORS GABARIT</span>
+                                    <span class="verdict-dims mono">${L_eff} × ${l_eff} mm</span>
+                                </div>
+                                ${isRotated ? `<div style="font-size: 0.78rem; color: #fbbf24; margin-top: 4px;">Rotation 90° appliquée automatiquement</div>` : ''}
+                            </div>
+                        </div>
+
+                        <ul class="error-list">
+                            ${errorsHtml}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            renderTable(evaluations, recommended ? recommended.plaque.id : null, activePlaque.id);
+            drawSvg(activePlaque, L_eff, l_eff, recommended !== null || activePlaque !== null);
+        }
+
+        /**
+         * Met à jour le tableau récapitulatif des 3 plaques
+         */
+        function renderTable(evaluations, recommendedId, previewedId) {
+            const tbody = document.getElementById('platesTableBody');
+
+            tbody.innerHTML = PLAQUES.map((plaque, idx) => {
+                const ev = evaluations ? evaluations[idx] : null;
+                const isRec = (recommendedId === plaque.id);
+                const isPrev = (previewedId === plaque.id);
+
+                let rowClasses = [];
+                if (isRec) rowClasses.push('row-recommended');
+                if (isPrev) rowClasses.push('row-previewed');
+
+                let detailCell = `<span style="color: var(--text-muted);" class="mono">—</span>`;
+                let statusBadge = `<span class="status-tag tag-wait mono">En attente</span>`;
+
+                if (ev) {
+                    if (ev.isCompatible) {
+                        detailCell = `
+                            <span class="mono" style="font-size: 0.82rem; color: #cbd5e1;">
+                                Reste L: <strong style="color: #10b981;">+${ev.remL} mm</strong>
+                                <span style="color: var(--text-muted); margin: 0 6px;">|</span>
+                                l: <strong style="color: #10b981;">+${ev.remW} mm</strong>
+                            </span>
+                        `;
+                        if (isRec) {
+                            statusBadge = `<span class="status-tag tag-rec">✓ RECOMMANDÉE</span>`;
+                        } else {
+                            statusBadge = `<span class="status-tag tag-ok">Compatible</span>`;
+                        }
+                    } else {
+                        detailCell = `
+                            <span class="mono" style="font-size: 0.8rem; color: #fca5a5;">
+                                ${ev.issues.join(' • ')}
+                            </span>
+                        `;
+                        statusBadge = `<span class="status-tag tag-ko">Incompatible</span>`;
+                    }
+                }
+
+                return `
+                    <tr class="${rowClasses.join(' ')}" onclick="selectPlatePreview('${plaque.id}')" title="Cliquer pour afficher le gabarit ${plaque.nom}">
+                        <td>
+                            <span class="plate-badge">
+                                <span class="plate-dot" style="background-color: ${plaque.color};"></span>
+                                ${plaque.nom}
+                            </span>
+                        </td>
+                        <td class="mono" style="color: var(--text-secondary);">
+                            ${plaque.minL} × ${plaque.minW} mm
+                        </td>
+                        <td class="mono" style="color: var(--text-primary); font-weight: 600;">
+                            ${plaque.maxL} × ${plaque.maxW} mm
+                        </td>
+                        <td>${detailCell}</td>
+                        <td style="text-align: right;">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Dessine le schéma technique à l'échelle dans un repère fixe de 3000 × 2000 mm
+         * pour conserver une proportion visuelle fidèle entre PETIT, INTER et GRAND.
+         */
+        function drawSvg(plaque, moldL, moldW) {
+            const svg = document.getElementById('blueprintSvg');
+            const schemaLabel = document.getElementById('schemaLabel');
+            const swatch = document.getElementById('legendMoldSwatch');
+
+            schemaLabel.textContent = `Aperçu gabarit : Plaque ${plaque.nom} (Repère fixe 3000 × 2000 mm)`;
+            swatch.style.borderColor = plaque.color;
+            swatch.style.backgroundColor = plaque.fillRgba;
+
+            // Dimensions internes du viewBox SVG
+            const vbW = 680;
+            const vbH = 390;
+
+            // Marges d'affichage autour de la zone utile
+            const padLeft = 78;
+            const padRight = 82;
+            const padTop = 44;
+            const padBottom = 46;
+
+            const drawW = vbW - padLeft - padRight;
+            const drawH = vbH - padTop - padBottom;
+
+            // Repère fixe 3000 x 2000 mm pour une vraie comparaison d'échelle entre les 3 plaques
+            const refMaxL = 3000;
+            const refMaxW = 2000;
+            const scale = Math.min(drawW / refMaxL, drawH / refMaxW);
+
+            const centerX = padLeft + drawW / 2;
+            const centerY = padTop + drawH / 2;
+
+            // Rectangle MAX de la plaque
+            const pMaxW = plaque.maxL * scale;
+            const pMaxH = plaque.maxW * scale;
+            const pMaxX = centerX - pMaxW / 2;
+            const pMaxY = centerY - pMaxH / 2;
+
+            // Rectangle MIN de la plaque
+            const pMinW = plaque.minL * scale;
+            const pMinH = plaque.minW * scale;
+            const pMinX = centerX - pMinW / 2;
+            const pMinY = centerY - pMinH / 2;
+
+            // Rectangle de référence 3000 x 2000 (cadre discret d'atelier)
+            const refW = refMaxL * scale;
+            const refH = refMaxW * scale;
+            const refX = centerX - refW / 2;
+            const refY = centerY - refH / 2;
+
+            let moldSvg = '';
+            if (moldL !== null && moldW !== null) {
+                const mW = moldL * scale;
+                const mH = moldW * scale;
+                const mX = centerX - mW / 2;
+                const mY = centerY - mH / 2;
+
+                const fitsInMax = (moldL <= plaque.maxL && moldW <= plaque.maxW && moldL >= plaque.minL && moldW >= plaque.minW);
+                const mStroke = fitsInMax ? plaque.color : '#ef4444';
+                const mFill = fitsInMax ? plaque.fillRgba : 'rgba(239, 68, 68, 0.22)';
+
+                const remSideL = Math.round((plaque.maxL - moldL) / 2);
+                const remSideW = Math.round((plaque.maxW - moldW) / 2);
+
+                moldSvg = `
+                    <!-- Bloc Moule -->
+                    <rect x="${mX}" y="${mY}" width="${mW}" height="${mH}"
+                          fill="${mFill}" stroke="${mStroke}" stroke-width="2.2" rx="3" />
+
+                    <!-- Axes centraux du moule -->
+                    <line x1="${centerX}" y1="${mY + 4}" x2="${centerX}" y2="${mY + mH - 4}"
+                          stroke="${mStroke}" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 3" />
+                    <line x1="${mX + 4}" y1="${centerY}" x2="${mX + mW - 4}" y2="${centerY}"
+                          stroke="${mStroke}" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 3" />
+
+                    <!-- Cartouche cotes du moule -->
+                    <rect x="${centerX - 76}" y="${centerY - 17}" width="152" height="34" rx="5"
+                          fill="#0b0e14" fill-opacity="0.9" stroke="${mStroke}" stroke-width="1" />
+                    <text x="${centerX}" y="${centerY - 2}" fill="#f1f5f9" font-family="sans-serif" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.6">
+                        MOULE
+                    </text>
+                    <text x="${centerX}" y="${centerY + 11}" fill="${mStroke}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
+                        ${moldL} × ${moldW} mm
+                    </text>
+
+                    <!-- Flèche marge droite (si moule < MAX) -->
+                    ${remSideL > 0 ? `
+                        <line x1="${mX + mW}" y1="${centerY}" x2="${pMaxX + pMaxW}" y2="${centerY}"
+                              stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" />
+                        <text x="${pMaxX + pMaxW + 7}" y="${centerY + 4}" fill="#cbd5e1" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="start">
+                            +${remSideL}mm
+                        </text>
+                    ` : ''}
+
+                    <!-- Flèche marge basse (si moule < MAX) -->
+                    ${remSideW > 0 ? `
+                        <line x1="${centerX}" y1="${mY + mH}" x2="${centerX}" y2="${pMaxY + pMaxH}"
+                              stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" />
+                        <text x="${centerX}" y="${pMaxY + pMaxH + 15}" fill="#cbd5e1" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
+                            Marge bord : +${remSideW} mm
+                        </text>
+                    ` : ''}
+                `;
+            } else {
+                moldSvg = `
+                    <text x="${centerX}" y="${centerY + 4}" fill="#64748b" font-family="sans-serif" font-size="12" font-weight="600" text-anchor="middle">
+                        Gabarit ${plaque.nom} (${plaque.minL}×${plaque.minW} à ${plaque.maxL}×${plaque.maxW} mm)
+                    </text>
+                `;
+            }
+
+            svg.innerHTML = `
+                <defs>
+                    <pattern id="atelierGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#182032" stroke-width="0.7"/>
+                    </pattern>
+                </defs>
+
+                <!-- Grille de fond -->
+                <rect width="${vbW}" height="${vbH}" fill="url(#atelierGrid)" rx="8" />
+
+                <!-- Cadre repère absolu 3000 x 2000 mm -->
+                <rect x="${refX}" y="${refY}" width="${refW}" height="${refH}"
+                      fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2 4" rx="2" />
+
+                <!-- Contour MAX de la plaque sélectionnée -->
+                <rect x="${pMaxX}" y="${pMaxY}" width="${pMaxW}" height="${pMaxH}"
+                      fill="#131722" stroke="${plaque.color}" stroke-width="2" rx="4" />
+
+                <!-- Cote MAX Longueur (Haut) -->
+                <line x1="${pMaxX}" y1="${pMaxY - 12}" x2="${pMaxX + pMaxW}" y2="${pMaxY - 12}" stroke="#64748b" stroke-width="1" />
+                <line x1="${pMaxX}" y1="${pMaxY - 16}" x2="${pMaxX}" y2="${pMaxY - 8}" stroke="#64748b" stroke-width="1" />
+                <line x1="${pMaxX + pMaxW}" y1="${pMaxY - 16}" x2="${pMaxX + pMaxW}" y2="${pMaxY - 8}" stroke="#64748b" stroke-width="1" />
+                <text x="${centerX}" y="${pMaxY - 17}" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
+                    MAX ${plaque.nom} : ${plaque.maxL} mm
+                </text>
+
+                <!-- Cote MAX Largeur (Gauche) -->
+                <line x1="${pMaxX - 12}" y1="${pMaxY}" x2="${pMaxX - 12}" y2="${pMaxY + pMaxH}" stroke="#64748b" stroke-width="1" />
+                <line x1="${pMaxX - 16}" y1="${pMaxY}" x2="${pMaxX - 8}" y2="${pMaxY}" stroke="#64748b" stroke-width="1" />
+                <line x1="${pMaxX - 16}" y1="${pMaxY + pMaxH}" x2="${pMaxX - 8}" y2="${pMaxY + pMaxH}" stroke="#64748b" stroke-width="1" />
+                <text x="${pMaxX - 20}" y="${centerY}" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle"
+                      transform="rotate(-90, ${pMaxX - 20}, ${centerY})">
+                    MAX : ${plaque.maxW} mm
+                </text>
+
+                <!-- Zone MIN de la plaque (pointillés ambre) -->
+                <rect x="${pMinX}" y="${pMinY}" width="${pMinW}" height="${pMinH}"
+                      fill="none" stroke="#f59e0b" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 4" rx="2" />
+                <text x="${pMinX + 6}" y="${pMinY + pMinH - 6}" fill="#fbbf24" font-family="monospace" font-size="9.5" font-weight="700">
+                    MIN ${plaque.minL}×${plaque.minW}
+                </text>
+
+                <!-- Moule & Cotes -->
+                ${moldSvg}
+            `;
+        }
+
+        // Initialisation immédiate au chargement du DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            updateApp();
+        });
+    </script>
+</body>
+</html>
