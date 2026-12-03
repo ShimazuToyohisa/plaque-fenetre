@@ -655,15 +655,15 @@
         .swatch-bars {
             width: 14px;
             height: 10px;
-            border: 1.5px solid #475569;
-            background-color: #262b36;
+            border: 1.5px solid #94a3b8;
+            background-color: #334155;
             border-radius: 2px;
         }
 
         .swatch-opening {
             width: 14px;
             height: 10px;
-            border: 1.5px solid #3b82f6;
+            border: 2px solid #3b82f6;
             background-color: transparent;
             border-radius: 2px;
         }
@@ -672,14 +672,14 @@
             width: 14px;
             height: 10px;
             border-radius: 2px;
-            border: 1.5px solid #f59e0b;
-            background-color: rgba(245, 158, 11, 0.25);
+            border: 1.5px solid #fbbf24;
+            background-color: rgba(245, 158, 11, 0.3);
         }
 
         .swatch-sheet {
             width: 14px;
             height: 10px;
-            border: 1.5px dashed #10b981;
+            border: 1.5px dashed #34d399;
             background-color: transparent;
             border-radius: 2px;
         }
@@ -698,7 +698,7 @@
         #blueprintSvg {
             width: 100%;
             height: auto;
-            max-height: 290px;
+            max-height: 380px;
             display: block;
             user-select: none;
         }
@@ -931,16 +931,16 @@
                 <!-- Schéma SVG interactif -->
                 <div class="schema-section">
                     <div class="schema-header">
-                        <span class="schema-title" id="schemaLabel">Aperçu table & cadre : Plaque INTER</span>
+                        <span class="schema-title" id="schemaLabel">Aperçu fenêtre : Plaque INTER</span>
                         <div class="schema-legend">
-                            <span class="legend-item"><span class="swatch-bars"></span> 4 règles table</span>
-                            <span class="legend-item"><span class="swatch-opening" id="legendOpeningSwatch"></span> Ouverture plaque</span>
+                            <span class="legend-item"><span class="swatch-bars"></span> Fenêtre</span>
+                            <span class="legend-item"><span class="swatch-opening" id="legendOpeningSwatch"></span> Ouverture fenêtre</span>
                             <span class="legend-item"><span class="swatch-mold"></span> Moule</span>
-                            <span class="legend-item"><span class="swatch-sheet"></span> Feuille débitée</span>
+                            <span class="legend-item"><span class="swatch-sheet"></span> Débit</span>
                         </div>
                     </div>
                     <div class="svg-container">
-                        <svg id="blueprintSvg" viewBox="0 0 680 390" role="img" aria-label="Schéma technique de la table à 4 règles en moulinette"></svg>
+                        <svg id="blueprintSvg" viewBox="0 0 680 390" role="img" aria-label="Schéma technique de la fenêtre"></svg>
                     </div>
                 </div>
             </section>
@@ -1183,120 +1183,80 @@
                         </div>
                         <div class="empty-title">En attente des dimensions du moule</div>
                         <p class="empty-desc">
-                            Saisissez la Longueur et la Largeur à gauche. Le calculateur déterminera l'ouverture de la plaque fenêtre, le cadre offrant <strong>le plus de marge de manœuvre</strong> (<strong style="color:#10b981">PETIT</strong>, <strong style="color:#60a5fa">INTER</strong> ou <strong style="color:#a78bfa">GRAND</strong>) ainsi que la <strong>taille de débit</strong>.
+                            Saisissez la Longueur et la Largeur à gauche. Le calculateur déterminera l'ouverture de la fenêtre, le cadre offrant <strong>le plus de marge de manœuvre</strong> (<strong style="color:#10b981">PETIT</strong>, <strong style="color:#60a5fa">INTER</strong> ou <strong style="color:#a78bfa">GRAND</strong>) ainsi que la <strong>taille de débit</strong>.
                         </p>
                     </div>
                 `;
 
                 const previewPlaque = PLAQUES.find(p => p.id === manualPreviewPlateId) || PLAQUES[1];
-                renderTable(null, null, previewPlaque.id);
+                renderTable([], null, previewPlaque.id);
                 drawSvg(previewPlaque, null, null, null, null, null, null);
                 return;
             }
 
-            // Normalisation automatique : Longueur = plus grande cote, Largeur = plus petite cote
-            const input1Mm = Math.round(rawL * toMm * 100) / 100;
-            const input2Mm = Math.round(rawW * toMm * 100) / 100;
-            const moldLMm = Math.max(input1Mm, input2Mm);
-            const moldWMm = Math.min(input1Mm, input2Mm);
-            const wasRotated = input2Mm > input1Mm;
+            // Dimensions du moule en mm (orientation automatique Longueur >= Largeur)
+            const val1Mm = rawL * toMm;
+            const val2Mm = rawW * toMm;
+            const moldLMm = Math.max(val1Mm, val2Mm);
+            const moldWMm = Math.min(val1Mm, val2Mm);
+            const wasRotated = (val2Mm > val1Mm);
 
-            // 1. Ouverture de la plaque fenêtre (Moule + tolérance de chaque côté)
-            const ouvLMm = Math.round((moldLMm + 2 * tolMm) * 100) / 100;
-            const ouvWMm = Math.round((moldWMm + 2 * tolMm) * 100) / 100;
+            // Ouverture de la fenêtre = Moule + 2 × Tolérance
+            const ouvLMm = moldLMm + (2 * tolMm);
+            const ouvWMm = moldWMm + (2 * tolMm);
 
-            // 2. Taille de débit recommandée (à partir de l'ouverture de la plaque : +3 cm/côté en L, +2,5 cm/côté en l)
-            const addDebitLMm = 60; // +30 mm (+3 cm) de chaque côté
-            const addDebitWMm = 50; // +25 mm (+2,5 cm) de chaque côté
-            const debitLMm = Math.round((ouvLMm + addDebitLMm) * 100) / 100;
-            const debitWMm = Math.round((ouvWMm + addDebitWMm) * 100) / 100;
+            // Taille de débit recommandée = Ouverture fenêtre + 3 cm/côté (L) et + 2,5 cm/côté (l)
+            const debitLMm = ouvLMm + 60;
+            const debitWMm = ouvWMm + 50;
 
-            // Évaluation des 3 plaques sur l'ouverture de plaque calculée
-            const evaluations = PLAQUES.map(p => evaluatePlate(p, ouvLMm, ouvWMm, wasRotated));
-            const compatibles = evaluations.filter(ev => ev.isCompatible);
+            // Évaluation de chaque plaque et priorisation de celle ayant le plus de marge de manœuvre
+            const evaluations = PLAQUES.map(plaque => evaluatePlate(plaque, ouvLMm, ouvWMm, wasRotated));
+            const compatiblePlates = evaluations
+                .filter(ev => ev.isCompatible)
+                .sort((a, b) => (b.minMargin - a.minMargin) || (b.totalMargin - a.totalMargin));
 
-            // PRIORITÉ : cadre où il y a le PLUS de marge de manœuvre
-            const sortedCompatibles = [...compatibles].sort((a, b) =>
-                (b.minMargin - a.minMargin) || (b.totalMargin - a.totalMargin)
-            );
-
-            const recommended = sortedCompatibles.length > 0 ? sortedCompatibles[0] : null;
-            const otherCompatibles = sortedCompatibles.slice(1);
-
-            // Détermination de la plaque à afficher sur le schéma SVG
-            let activeEval = null;
-            if (manualPreviewPlateId) {
-                activeEval = evaluations.find(ev => ev.plaque.id === manualPreviewPlateId);
-            } else if (recommended) {
-                activeEval = recommended;
-            } else {
-                activeEval = evaluations[2]; // GRAND par défaut en cas de dépassement
-            }
-
-            // Bloc de droite : Taille de débit recommandée (affiché dans tous les cas dès que les cotes sont saisies)
-            const debitDetailL = currentUnit === 'mm'
-                ? `Longueur : ${formatVal(ouvLMm)} + 60 mm (+3 cm / côté)`
-                : `Longueur : ${formatVal(ouvLMm)} + 6 cm (+3 cm / côté)`;
-            const debitDetailW = currentUnit === 'mm'
-                ? `Largeur : ${formatVal(ouvWMm)} + 50 mm (+2,5 cm / côté)`
-                : `Largeur : ${formatVal(ouvWMm)} + 5 cm (+2,5 cm / côté)`;
+            const recommended = compatiblePlates.length > 0 ? compatiblePlates[0] : null;
+            const activeEval = (manualPreviewPlateId ? evaluations.find(e => e.plaque.id === manualPreviewPlateId) : null)
+                || recommended
+                || evaluations[evaluations.length - 1];
 
             const debitCardHtml = `
                 <div class="verdict-debit">
                     <div class="debit-title">Taille de débit recommandée</div>
-                    <div class="debit-main-val mono">
-                        ${formatVal(debitLMm)} × ${formatVal(debitWMm)} ${currentUnit}
-                    </div>
+                    <div class="debit-main-val mono">${formatVal(debitLMm)} × ${formatVal(debitWMm)} ${currentUnit}</div>
                     <div class="debit-sub mono">
-                        ${debitDetailL}<br>
-                        ${debitDetailW}
+                        Longueur : ${formatVal(ouvLMm)} + ${formatVal(60)} ${currentUnit} (+${formatVal(30)} ${currentUnit} / côté)<br>
+                        Largeur : ${formatVal(ouvWMm)} + ${formatVal(50)} ${currentUnit} (+${formatVal(25)} ${currentUnit} / côté)
                     </div>
                 </div>
             `;
 
-            // Rendu de la carte de verdict
             if (recommended) {
                 const p = recommended.plaque;
                 const halfRemL = recommended.remL / 2;
                 const halfRemW = recommended.remW / 2;
 
                 const badges = [];
-                if (recommended.isRotated) {
-                    badges.push(`
-                        <span class="info-chip chip-warn">
-                            <svg class="icon-svg-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                            </svg>
-                            Rotation 90° appliquée (${formatVal(moldLMm)} ${currentUnit} en Longueur)
-                        </span>
-                    `);
+                if (wasRotated) {
+                    badges.push(`<span class="info-chip">↻ Orientation optimisée (90°)</span>`);
                 }
                 if (tolMm > 0) {
-                    badges.push(`
-                        <span class="info-chip mono">
-                            Tolérance incluse : +${formatVal(tolMm)} ${currentUnit} / côté
-                        </span>
-                    `);
+                    badges.push(`<span class="info-chip">Tolérance : +${formatVal(tolMm)} ${currentUnit} / côté</span>`);
                 }
-                if (otherCompatibles.length > 0) {
-                    const names = otherCompatibles.map(c => c.plaque.nom).join(' et ');
-                    badges.push(`
-                        <span class="info-chip">
-                            Compatible aussi avec <strong style="color:#ffffff;">${names}</strong>
-                        </span>
-                    `);
+                if (manualPreviewPlateId && manualPreviewPlateId !== p.id) {
+                    badges.push(`<span class="info-chip chip-warn">Aperçu schéma : ${activeEval.plaque.nom}</span>`);
                 }
 
                 verdictContainer.innerHTML = `
                     <div class="verdict-box ${p.verdictClass}">
                         <div class="verdict-top">
                             <div>
-                                <span class="verdict-pill ${p.pillClass}">Plaque Recommandée (Marge Max)</span>
+                                <span class="verdict-pill ${p.pillClass}">Fenêtre Recommandée (Marge Max)</span>
                                 <div class="verdict-name-row">
                                     <span class="verdict-name ${p.textClass}">${p.nom}</span>
                                 </div>
                                 <div class="verdict-opening mono">
-                                    Ouverture plaque : <strong>${formatVal(ouvLMm)} × ${formatVal(ouvWMm)} ${currentUnit}</strong>
+                                    Ouverture fenêtre : <strong>${formatVal(ouvLMm)} × ${formatVal(ouvWMm)} ${currentUnit}</strong>
                                 </div>
 
                                 <div class="verdict-metrics" style="margin-top: 12px;">
@@ -1334,7 +1294,7 @@
                                     <span class="verdict-name text-error">HORS GABARIT</span>
                                 </div>
                                 <div class="verdict-opening mono">
-                                    Ouverture plaque : <strong>${formatVal(ouvLMm)} × ${formatVal(ouvWMm)} ${currentUnit}</strong>
+                                    Ouverture fenêtre : <strong>${formatVal(ouvLMm)} × ${formatVal(ouvWMm)} ${currentUnit}</strong>
                                 </div>
                             </div>
 
@@ -1402,29 +1362,29 @@
         }
 
         /**
-         * Dessine le schéma technique à l'échelle de la table machine (3000 × 2000 mm)
-         * avec les 4 règles coulissantes disposées en moulinette autour de l'ouverture de plaque.
+         * Dessine le schéma technique à l'échelle de la fenêtre (repère 3000 × 2000 mm)
+         * avec les 4 éléments coulissants disposés en moulinette autour de l'ouverture fenêtre.
          */
         function drawSvg(plaque, moldL_mm, moldW_mm, ouvL_mm, ouvW_mm, debitL_mm, debitW_mm) {
             const svg = document.getElementById('blueprintSvg');
             const schemaLabel = document.getElementById('schemaLabel');
             const openingSwatch = document.getElementById('legendOpeningSwatch');
 
-            schemaLabel.textContent = `Aperçu table & cadre : Plaque ${plaque.nom} (Repère fixe ${formatVal(3000)} × ${formatVal(2000)} ${currentUnit})`;
+            schemaLabel.textContent = `Aperçu fenêtre : Plaque ${plaque.nom} (Repère fixe ${formatVal(3000)} × ${formatVal(2000)} ${currentUnit})`;
             openingSwatch.style.borderColor = plaque.color;
 
             const vbW = 680;
             const vbH = 390;
 
-            const padLeft = 78;
-            const padRight = 82;
-            const padTop = 44;
-            const padBottom = 46;
+            const padLeft = 34;
+            const padRight = 34;
+            const padTop = 36;
+            const padBottom = 24;
 
             const drawW = vbW - padLeft - padRight;
             const drawH = vbH - padTop - padBottom;
 
-            // Repère fixe extérieur de la table machine (3000 × 2000 mm)
+            // Repère fixe extérieur (3000 × 2000 mm)
             const refMaxL = 3000;
             const refMaxW = 2000;
             const scale = Math.min(drawW / refMaxL, drawH / refMaxW);
@@ -1432,7 +1392,7 @@
             const centerX = padLeft + drawW / 2;
             const centerY = padTop + drawH / 2;
 
-            // Cadre extérieur fixe de la table (3000 × 2000)
+            // Cadre extérieur fixe (3000 × 2000)
             const tableW = refMaxL * scale;
             const tableH = refMaxW * scale;
             const tableX = centerX - tableW / 2;
@@ -1453,12 +1413,7 @@
             const openX = centerX - openW / 2;
             const openY = centerY - openH / 2;
 
-            // Calcul géométrique des 4 règles coulissantes disposées en moulinette (pinwheel)
-            // conformément au schéma atelier :
-            // - Règle gauche : du bord gauche table jusqu'à openX, sur toute la hauteur (tableY -> tableY + tableH)
-            // - Règle haut   : de openX jusqu'au bord droit table, du haut table jusqu'à openY
-            // - Règle droite : de openX + openW jusqu'au bord droit table, de openY jusqu'au bas table
-            // - Règle bas    : du bord gauche table jusqu'à openX + openW, de openY + openH jusqu'au bas table
+            // Calcul géométrique des 4 pans de la fenêtre disposés en moulinette (pinwheel)
             const barLeftW = Math.max(0, openX - tableX);
             const barTopW = Math.max(0, (tableX + tableW) - openX);
             const barTopH = Math.max(0, openY - tableY);
@@ -1482,89 +1437,94 @@
                 const fitsInPlaque = (ouvL_mm <= plaque.maxL && ouvW_mm <= plaque.maxW && ouvL_mm >= plaque.minL && ouvW_mm >= plaque.minW);
                 const openStroke = fitsInPlaque ? plaque.color : '#ef4444';
 
+                const labelY = Math.max(18, dY - 9);
+
                 dynamicOverlaySvg = `
                     <!-- Contour MAX de la plaque (repère discret) -->
                     <rect x="${pMaxX}" y="${pMaxY}" width="${pMaxW}" height="${pMaxH}"
-                          fill="none" stroke="${plaque.color}" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 4" />
+                          fill="none" stroke="${plaque.color}" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="5 5" />
 
-                    <!-- Cadre exact de l'Ouverture plaque fenêtre -->
-                    <rect x="${openX}" y="${openY}" width="${openW}" height="${openH}"
-                          fill="none" stroke="${openStroke}" stroke-width="2" />
-
-                    <!-- Feuille débitée (chevauchant les 4 règles : +3 cm/côté L, +2,5 cm/côté l) -->
+                    <!-- Débit (chevauchant la fenêtre : +3 cm/côté L, +2,5 cm/côté l) -->
                     <rect x="${dX}" y="${dY}" width="${dW}" height="${dH}"
-                          fill="rgba(16, 185, 129, 0.06)" stroke="#10b981" stroke-width="1.6" stroke-dasharray="6 3" rx="2" />
+                          fill="rgba(16, 185, 129, 0.08)" stroke="#34d399" stroke-width="2" stroke-dasharray="7 4" rx="2" />
 
-                    <!-- Bloc Moule centré dans l'ouverture (laisse voir le jeu de tolérance 0-6 mm) -->
+                    <!-- Cadre exact de l'Ouverture fenêtre -->
+                    <rect x="${openX}" y="${openY}" width="${openW}" height="${openH}"
+                          fill="none" stroke="${openStroke}" stroke-width="2.6" />
+
+                    <!-- Bloc Moule centré dans l'ouverture fenêtre -->
                     <rect x="${mX}" y="${mY}" width="${mW}" height="${mH}"
-                          fill="rgba(245, 158, 11, 0.18)" stroke="#f59e0b" stroke-width="1.6" rx="2" />
+                          fill="rgba(245, 158, 11, 0.22)" stroke="#fbbf24" stroke-width="1.8" rx="2" />
 
-                    <!-- Cartouche central des cotes -->
-                    <rect x="${centerX - 102}" y="${centerY - 24}" width="204" height="48" rx="6"
-                          fill="#0b0e14" fill-opacity="0.92" stroke="${openStroke}" stroke-width="1" />
-                    <text x="${centerX}" y="${centerY - 8}" fill="#f1f5f9" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">
-                        Ouv. plaque : ${formatVal(ouvL_mm)} × ${formatVal(ouvW_mm)} ${currentUnit}
+                    <!-- Cartouche central des cotes (haute lisibilité) -->
+                    <rect x="${centerX - 118}" y="${centerY - 30}" width="236" height="60" rx="8"
+                          fill="#090c12" fill-opacity="0.95" stroke="${openStroke}" stroke-width="1.5" />
+                    <text x="${centerX}" y="${centerY - 11}" fill="#ffffff" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
+                        Ouv. fenêtre : ${formatVal(ouvL_mm)} × ${formatVal(ouvW_mm)} ${currentUnit}
                     </text>
-                    <text x="${centerX}" y="${centerY + 5}" fill="#fbbf24" font-family="monospace" font-size="9.5" font-weight="600" text-anchor="middle">
+                    <text x="${centerX}" y="${centerY + 5}" fill="#fbbf24" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
                         Moule : ${formatVal(moldL_mm)} × ${formatVal(moldW_mm)} ${currentUnit}
                     </text>
-                    <text x="${centerX}" y="${centerY + 18}" fill="#10b981" font-family="monospace" font-size="9.5" font-weight="700" text-anchor="middle">
+                    <text x="${centerX}" y="${centerY + 21}" fill="#34d399" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
                         Débit : ${formatVal(debitL_mm)} × ${formatVal(debitW_mm)} ${currentUnit}
                     </text>
 
-                    <!-- Cote Feuille débitée (Haut) -->
-                    <text x="${centerX}" y="${Math.max(16, dY - 6)}" fill="#10b981" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
-                        Feuille débitée : ${formatVal(debitL_mm)} × ${formatVal(debitW_mm)} ${currentUnit}
+                    <!-- Cote Débit au-dessus du gabarit -->
+                    <rect x="${centerX - 96}" y="${labelY - 12}" width="192" height="17" rx="4" fill="#080a0f" fill-opacity="0.9" />
+                    <text x="${centerX}" y="${labelY}" fill="#34d399" font-family="monospace" font-size="11" font-weight="800" text-anchor="middle">
+                        Débit : ${formatVal(debitL_mm)} × ${formatVal(debitW_mm)} ${currentUnit}
                     </text>
                 `;
             } else {
                 dynamicOverlaySvg = `
                     <!-- Contour MAX de la plaque sélectionnée -->
                     <rect x="${openX}" y="${openY}" width="${openW}" height="${openH}"
-                          fill="none" stroke="${plaque.color}" stroke-width="2" />
-                    <text x="${centerX}" y="${centerY + 4}" fill="#94a3b8" font-family="sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">
+                          fill="none" stroke="${plaque.color}" stroke-width="2.6" />
+                    <rect x="${centerX - 165}" y="${centerY - 15}" width="330" height="30" rx="7"
+                          fill="#090c12" fill-opacity="0.92" stroke="${plaque.color}" stroke-width="1.2" />
+                    <text x="${centerX}" y="${centerY + 4}" fill="#e2e8f0" font-family="sans-serif" font-size="12" font-weight="700" text-anchor="middle">
                         Plaque ${plaque.nom} — Ouverture MAX : ${formatVal(plaque.maxL)} × ${formatVal(plaque.maxW)} ${currentUnit}
                     </text>
                 `;
             }
 
             svg.innerHTML = `
-                <!-- Fond uni sombre sans grille -->
+                <!-- Fond uni sombre -->
                 <rect width="${vbW}" height="${vbH}" fill="#080a0f" rx="8" />
 
                 <!-- Fond de l'ouverture centrale -->
                 <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" fill="#0d111a" />
 
-                <!-- LES 4 RÈGLES COULISSANTES EN MOULINETTE (PINWHEEL) -->
-                <!-- 1. Règle Gauche (verticale pleine hauteur) -->
+                <!-- LES 4 PANS DE LA FENÊTRE EN MOULINETTE (CONTRASTE RENFORCÉ) -->
+                <!-- 1. Pan Gauche -->
                 <rect x="${tableX}" y="${tableY}" width="${barLeftW}" height="${tableH}"
-                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
-                ${barLeftW > 10 ? `<rect x="${tableX + 3}" y="${tableY + 3}" width="${barLeftW - 6}" height="${tableH - 6}"
-                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
+                      fill="#2d3748" stroke="#080a0f" stroke-width="2.5" />
+                ${barLeftW > 8 ? `<rect x="${tableX + 3}" y="${tableY + 3}" width="${barLeftW - 6}" height="${tableH - 6}"
+                      fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="4 3" />` : ''}
 
-                <!-- 2. Règle Haut (horizontale de openX jusqu'au bord droit) -->
+                <!-- 2. Pan Haut -->
                 <rect x="${openX}" y="${tableY}" width="${barTopW}" height="${barTopH}"
-                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
-                ${barTopH > 10 ? `<rect x="${openX + 3}" y="${tableY + 3}" width="${barTopW - 6}" height="${barTopH - 6}"
-                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
+                      fill="#2d3748" stroke="#080a0f" stroke-width="2.5" />
+                ${barTopH > 8 ? `<rect x="${openX + 3}" y="${tableY + 3}" width="${barTopW - 6}" height="${barTopH - 6}"
+                      fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="4 3" />` : ''}
 
-                <!-- 3. Règle Droite (verticale de openY jusqu'au bord bas) -->
+                <!-- 3. Pan Droite -->
                 <rect x="${openX + openW}" y="${openY}" width="${barRightW}" height="${barRightH}"
-                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
-                ${barRightW > 10 ? `<rect x="${openX + openW + 3}" y="${openY + 3}" width="${barRightW - 6}" height="${barRightH - 6}"
-                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
+                      fill="#2d3748" stroke="#080a0f" stroke-width="2.5" />
+                ${barRightW > 8 ? `<rect x="${openX + openW + 3}" y="${openY + 3}" width="${barRightW - 6}" height="${barRightH - 6}"
+                      fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="4 3" />` : ''}
 
-                <!-- 4. Règle Bas (horizontale du bord gauche jusqu'à openX + openW) -->
+                <!-- 4. Pan Bas -->
                 <rect x="${tableX}" y="${openY + openH}" width="${barBottomW}" height="${barBottomH}"
-                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
-                ${barBottomH > 10 ? `<rect x="${tableX + 3}" y="${openY + openH + 3}" width="${barBottomW - 6}" height="${barBottomH - 6}"
-                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
+                      fill="#2d3748" stroke="#080a0f" stroke-width="2.5" />
+                ${barBottomH > 8 ? `<rect x="${tableX + 3}" y="${openY + openH + 3}" width="${barBottomW - 6}" height="${barBottomH - 6}"
+                      fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="4 3" />` : ''}
 
-                <!-- Cadre extérieur rigide de la table (3000 × 2000 mm) -->
+                <!-- Cadre extérieur de la fenêtre (3000 × 2000 mm) -->
                 <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}"
-                      fill="none" stroke="#334155" stroke-width="2" rx="2" />
+                      fill="none" stroke="#64748b" stroke-width="2" rx="2" />
 
-                <!-- Superposition dynamique : Ouverture, Feuille débitée et Moule -->
+                <!-- Superposition dynamique : Ouverture fenêtre, Débit et Moule -->
                 ${dynamicOverlaySvg}
             `;
         }
