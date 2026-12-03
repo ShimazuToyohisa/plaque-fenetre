@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sélecteur Plaque Fenêtre — Thermoformage</title>
+    <title>Sélecteur Plaque Fenêtre — Sélecteur taille de débit</title>
     <style>
         /* ==========================================================================
            VARIABLES & RESET INDUSTRIEL (100% AUTONOME / HORS-LIGNE)
@@ -135,33 +135,37 @@
             color: var(--text-primary);
         }
 
-        .brand-sub {
-            font-size: 0.78rem;
-            color: var(--text-secondary);
-        }
-
-        .btn-reset {
+        /* Sélecteur d'unité segmenté (mm / cm) */
+        .unit-switch {
             display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 9px 14px;
-            border-radius: 10px;
-            background-color: #1c2232;
+            background-color: var(--bg-input);
             border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            font-family: var(--font-sans);
-            font-size: 0.85rem;
-            font-weight: 600;
+            border-radius: 8px;
+            padding: 3px;
+            gap: 3px;
+        }
+
+        .unit-btn {
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            padding: 4px 11px;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-secondary);
             cursor: pointer;
-            transition: background-color 0.15s ease, transform 0.1s ease;
+            transition: all 0.15s ease;
         }
 
-        .btn-reset:hover {
-            background-color: #262f45;
+        .unit-btn:hover {
+            color: var(--text-primary);
         }
 
-        .btn-reset:active {
-            transform: scale(0.97);
+        .unit-btn.active {
+            background-color: var(--color-inter);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35);
         }
 
         /* ==========================================================================
@@ -262,7 +266,7 @@
             background-color: var(--bg-input);
             border: 2px solid var(--border-color);
             border-radius: 12px;
-            padding: 14px 52px 14px 16px;
+            padding: 14px 86px 14px 16px;
             font-family: var(--font-mono);
             font-variant-numeric: tabular-nums;
             font-size: 1.65rem;
@@ -284,7 +288,7 @@
 
         .dim-input-sm {
             font-size: 1.15rem;
-            padding: 10px 48px 10px 14px;
+            padding: 10px 86px 10px 14px;
             border-radius: 10px;
         }
 
@@ -306,51 +310,6 @@
             font-weight: 700;
             color: var(--text-muted);
             pointer-events: none;
-        }
-
-        .divider {
-            height: 1px;
-            background-color: var(--border-color);
-            margin: 18px 0;
-        }
-
-        .presets-label {
-            font-size: 0.72rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        .presets-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-        }
-
-        .btn-preset {
-            background-color: var(--bg-input);
-            border: 1px solid var(--border-color);
-            border-radius: 9px;
-            padding: 8px 10px;
-            color: #cbd5e1;
-            font-family: var(--font-mono);
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.15s ease;
-        }
-
-        .btn-preset:hover {
-            background-color: var(--bg-hover);
-            border-color: #3b4764;
-            color: #ffffff;
-        }
-
-        .btn-preset:active {
-            transform: scale(0.98);
         }
 
         /* ==========================================================================
@@ -756,21 +715,6 @@
             color: var(--text-muted);
             border: 1px solid var(--border-color);
         }
-
-        /* ==========================================================================
-           PIED DE PAGE
-           ========================================================================== */
-        .app-footer {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px 28px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 10px;
-            font-size: 0.76rem;
-            color: var(--text-muted);
-        }
     </style>
 </head>
 <body>
@@ -786,17 +730,9 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="brand-title">Sélecteur Plaque Fenêtre — Thermoformage</h1>
-                    <p class="brand-sub">Calcul de gabarit moule • Mode atelier autonome (hors-ligne)</p>
+                    <h1 class="brand-title">SÉLECTEUR PLAQUE FENÊTRE — SÉLECTEUR TAILLE DE DÉBIT</h1>
                 </div>
             </div>
-
-            <button type="button" class="btn-reset" onclick="resetCalculator()" title="Effacer les cotes">
-                <svg class="icon-svg-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span>Réinitialiser</span>
-            </button>
         </div>
     </header>
 
@@ -811,71 +747,65 @@
                         <span class="dot-indicator"></span>
                         Dimensions du moule
                     </h2>
-                    <span class="unit-pill mono">Unité : mm</span>
+                    <div class="unit-switch" role="group" aria-label="Choix de l'unité">
+                        <button type="button" id="btnUnitMm" class="unit-btn active" onclick="setUnit('mm')">mm</button>
+                        <button type="button" id="btnUnitCm" class="unit-btn" onclick="setUnit('cm')">cm</button>
+                    </div>
                 </div>
 
                 <div class="input-stack">
                     <div class="field-group">
-                        <label for="inputLongueur">Longueur du moule (mm)</label>
+                        <label id="labelLongueur" for="inputLongueur">Longueur du moule (mm)</label>
                         <div class="input-wrapper">
                             <input
                                 type="number"
                                 id="inputLongueur"
                                 class="dim-input"
-                                inputmode="numeric"
-                                min="1"
+                                inputmode="decimal"
+                                step="any"
+                                min="0.1"
                                 max="9999"
                                 placeholder="Ex: 1850"
                                 oninput="onInputChanged()"
                             >
-                            <span class="input-suffix">mm</span>
+                            <span id="suffixLongueur" class="input-suffix">mm</span>
                         </div>
                     </div>
 
                     <div class="field-group">
-                        <label for="inputLargeur">Largeur du moule (mm)</label>
+                        <label id="labelLargeur" for="inputLargeur">Largeur du moule (mm)</label>
                         <div class="input-wrapper">
                             <input
                                 type="number"
                                 id="inputLargeur"
                                 class="dim-input"
-                                inputmode="numeric"
-                                min="1"
+                                inputmode="decimal"
+                                step="any"
+                                min="0.1"
                                 max="9999"
                                 placeholder="Ex: 900"
                                 oninput="onInputChanged()"
                             >
-                            <span class="input-suffix">mm</span>
+                            <span id="suffixLargeur" class="input-suffix">mm</span>
                         </div>
                     </div>
 
                     <div class="field-group">
-                        <label for="inputMarge">Marge périphérique par côté (mm) <span style="color: var(--text-muted); font-weight: 400;">— optionnel</span></label>
+                        <label id="labelTolerance" for="inputMarge">Tolérance (mm)</label>
                         <div class="input-wrapper">
                             <input
                                 type="number"
                                 id="inputMarge"
                                 class="dim-input dim-input-sm"
-                                inputmode="numeric"
+                                inputmode="decimal"
+                                step="any"
                                 min="0"
                                 max="500"
                                 value="0"
                                 oninput="onInputChanged()"
                             >
-                            <span class="input-suffix">mm / côté</span>
+                            <span id="suffixTolerance" class="input-suffix">mm / côté</span>
                         </div>
-                    </div>
-                </div>
-
-                <div class="divider"></div>
-
-                <div>
-                    <p class="presets-label">Tests rapides atelier :</p>
-                    <div class="presets-grid">
-                        <button type="button" class="btn-preset" onclick="applyPreset(1500, 850)">1500 × 850 mm</button>
-                        <button type="button" class="btn-preset" onclick="applyPreset(2100, 1100)">2100 × 1100 mm</button>
-                        <button type="button" class="btn-preset" onclick="applyPreset(2500, 1650)">2500 × 1650 mm</button>
-                        <button type="button" class="btn-preset" onclick="applyPreset(3100, 1500)">3100 × 1500 mm</button>
                     </div>
                 </div>
             </section>
@@ -932,15 +862,9 @@
 
     </main>
 
-    <!-- PIED DE PAGE -->
-    <footer class="app-footer">
-        <span>Priorité automatique : PETIT &gt; INTER &gt; GRAND (optimisation chute matière)</span>
-        <span class="mono">100% Autonome • Aucune connexion requise</span>
-    </footer>
-
     <script>
         /**
-         * Données exactes des plaques fenêtres (en mm)
+         * Données exactes des plaques fenêtres (stockées en mm)
          */
         const PLAQUES = [
             {
@@ -984,36 +908,68 @@
             }
         ];
 
+        // Unité active ('mm' ou 'cm')
+        let currentUnit = 'mm';
+
         // Plaque sélectionnée manuellement au clic sur le tableau (null = sélection auto)
         let manualPreviewPlateId = null;
+
+        /**
+         * Formate une dimension en mm selon l'unité active (sans erreur d'arrondi flottant)
+         */
+        function formatVal(valMm) {
+            if (currentUnit === 'cm') {
+                const cm = Math.round(valMm * 10) / 100;
+                return Number.isInteger(cm) ? String(cm) : cm.toFixed(1).replace(/\.0$/, '');
+            }
+            const mm = Math.round(valMm * 10) / 10;
+            return Number.isInteger(mm) ? String(mm) : mm.toFixed(1).replace(/\.0$/, '');
+        }
+
+        /**
+         * Bascule entre mm et cm et convertit automatiquement les valeurs saisies
+         */
+        function setUnit(newUnit) {
+            if (newUnit === currentUnit) return;
+
+            const factor = (newUnit === 'cm') ? 0.1 : 10;
+            const ids = ['inputLongueur', 'inputLargeur', 'inputMarge'];
+
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                const val = parseFloat(el.value);
+                if (!isNaN(val)) {
+                    const converted = Math.round(val * factor * 100) / 100;
+                    el.value = converted;
+                }
+            });
+
+            currentUnit = newUnit;
+
+            // Mise à jour des boutons du sélecteur
+            document.getElementById('btnUnitMm').classList.toggle('active', currentUnit === 'mm');
+            document.getElementById('btnUnitCm').classList.toggle('active', currentUnit === 'cm');
+
+            // Mise à jour des libellés, placeholders et suffixes
+            document.getElementById('labelLongueur').textContent = `Longueur du moule (${currentUnit})`;
+            document.getElementById('labelLargeur').textContent = `Largeur du moule (${currentUnit})`;
+            document.getElementById('labelTolerance').textContent = `Tolérance (${currentUnit})`;
+
+            document.getElementById('inputLongueur').placeholder = currentUnit === 'mm' ? 'Ex: 1850' : 'Ex: 185';
+            document.getElementById('inputLargeur').placeholder = currentUnit === 'mm' ? 'Ex: 900' : 'Ex: 90';
+
+            document.getElementById('suffixLongueur').textContent = currentUnit;
+            document.getElementById('suffixLargeur').textContent = currentUnit;
+            document.getElementById('suffixTolerance').textContent = `${currentUnit} / côté`;
+
+            updateApp();
+        }
 
         /**
          * Déclenché à chaque modification des champs numériques
          */
         function onInputChanged() {
             manualPreviewPlateId = null;
-            updateApp();
-        }
-
-        /**
-         * Applique un préréglage rapide
-         */
-        function applyPreset(l, w) {
-            document.getElementById('inputLongueur').value = l;
-            document.getElementById('inputLargeur').value = w;
-            manualPreviewPlateId = null;
-            updateApp();
-        }
-
-        /**
-         * Réinitialise le calculateur
-         */
-        function resetCalculator() {
-            document.getElementById('inputLongueur').value = '';
-            document.getElementById('inputLargeur').value = '';
-            document.getElementById('inputMarge').value = '0';
-            manualPreviewPlateId = null;
-            document.getElementById('inputLongueur').focus();
             updateApp();
         }
 
@@ -1026,24 +982,64 @@
         }
 
         /**
-         * Évalue une plaque pour les cotes effectives (L_eff, l_eff)
+         * Évalue une plaque en testant les deux orientations (0° et 90°)
+         * et retient l'orientation offrant la plus grande marge de manœuvre.
          */
-        function evaluatePlate(plaque, L_eff, l_eff) {
-            const diffMinL = L_eff - plaque.minL;
-            const diffMinW = l_eff - plaque.minW;
-            const diffMaxL = plaque.maxL - L_eff;
-            const diffMaxW = plaque.maxW - l_eff;
+        function evaluatePlate(plaque, L_raw_mm, l_raw_mm) {
+            const orientations = [
+                { L: L_raw_mm, W: l_raw_mm, rotated: false }
+            ];
+            if (Math.abs(L_raw_mm - l_raw_mm) > 0.001) {
+                orientations.push({ L: l_raw_mm, W: L_raw_mm, rotated: true });
+            }
 
-            const isCompatible = (diffMinL >= 0 && diffMinW >= 0 && diffMaxL >= 0 && diffMaxW >= 0);
+            const evaluatedOrients = orientations.map(o => {
+                const diffMinL = o.L - plaque.minL;
+                const diffMinW = o.W - plaque.minW;
+                const diffMaxL = plaque.maxL - o.L;
+                const diffMaxW = plaque.maxW - o.W;
+                const ok = (diffMinL >= 0 && diffMinW >= 0 && diffMaxL >= 0 && diffMaxW >= 0);
+
+                return {
+                    ...o,
+                    diffMinL,
+                    diffMinW,
+                    remL: diffMaxL,
+                    remW: diffMaxW,
+                    minMargin: Math.min(diffMaxL, diffMaxW),
+                    totalMargin: diffMaxL + diffMaxW,
+                    ok
+                };
+            });
+
+            const validOrients = evaluatedOrients.filter(o => o.ok);
+            const isCompatible = validOrients.length > 0;
+
+            let bestOrient;
+            if (isCompatible) {
+                validOrients.sort((a, b) => (b.minMargin - a.minMargin) || (b.totalMargin - a.totalMargin));
+                bestOrient = validOrients[0];
+            } else {
+                // Orientation standard (Longueur >= Largeur) pour afficher clairement les écarts
+                evaluatedOrients.sort((a, b) => (b.L - a.L));
+                bestOrient = evaluatedOrients[0];
+            }
 
             const issues = [];
-            if (diffMinL < 0) issues.push(`${diffMinL} mm sur L (trop petit, min ${plaque.minL})`);
-            if (diffMinW < 0) issues.push(`${diffMinW} mm sur l (trop étroit, min ${plaque.minW})`);
-            if (diffMaxL < 0) issues.push(`+${Math.abs(diffMaxL)} mm sur L (dépasse MAX ${plaque.maxL})`);
-            if (diffMaxW < 0) issues.push(`+${Math.abs(diffMaxW)} mm sur l (dépasse MAX ${plaque.maxW})`);
+            if (bestOrient.diffMinL < 0) {
+                issues.push(`${formatVal(bestOrient.diffMinL)} ${currentUnit} sur L (min ${formatVal(plaque.minL)})`);
+            }
+            if (bestOrient.diffMinW < 0) {
+                issues.push(`${formatVal(bestOrient.diffMinW)} ${currentUnit} sur l (min ${formatVal(plaque.minW)})`);
+            }
+            if (bestOrient.remL < 0) {
+                issues.push(`+${formatVal(Math.abs(bestOrient.remL))} ${currentUnit} sur L (MAX ${formatVal(plaque.maxL)})`);
+            }
+            if (bestOrient.remW < 0) {
+                issues.push(`+${formatVal(Math.abs(bestOrient.remW))} ${currentUnit} sur l (MAX ${formatVal(plaque.maxW)})`);
+            }
 
-            // Calcul du taux d'occupation de surface par rapport au MAX de la plaque
-            const moldArea = L_eff * l_eff;
+            const moldArea = bestOrient.L * bestOrient.W;
             const plateMaxArea = plaque.maxL * plaque.maxW;
             const occupancyPct = Math.round((moldArea / plateMaxArea) * 1000) / 10;
 
@@ -1051,8 +1047,13 @@
                 plaque,
                 isCompatible,
                 issues,
-                remL: diffMaxL,
-                remW: diffMaxW,
+                usedL: bestOrient.L,
+                usedW: bestOrient.W,
+                isRotated: bestOrient.rotated,
+                remL: bestOrient.remL,
+                remW: bestOrient.remW,
+                minMargin: bestOrient.minMargin,
+                totalMargin: bestOrient.totalMargin,
                 occupancyPct
             };
         }
@@ -1063,15 +1064,15 @@
         function updateApp() {
             const rawL = parseFloat(document.getElementById('inputLongueur').value);
             const rawW = parseFloat(document.getElementById('inputLargeur').value);
-            const rawMarge = parseFloat(document.getElementById('inputMarge').value);
+            const rawTol = parseFloat(document.getElementById('inputMarge').value);
 
-            const marge = (!isNaN(rawMarge) && rawMarge > 0) ? Math.round(rawMarge) : 0;
+            const toMm = (currentUnit === 'cm') ? 10 : 1;
+            const tolMm = (!isNaN(rawTol) && rawTol > 0) ? Math.round(rawTol * toMm * 100) / 100 : 0;
             const hasValidDims = (!isNaN(rawL) && !isNaN(rawW) && rawL > 0 && rawW > 0);
 
             const verdictContainer = document.getElementById('verdictContainer');
 
             if (!hasValidDims) {
-                // État en attente
                 verdictContainer.innerHTML = `
                     <div class="empty-state">
                         <div class="empty-icon-box">
@@ -1081,60 +1082,64 @@
                         </div>
                         <div class="empty-title">En attente des dimensions du moule</div>
                         <p class="empty-desc">
-                            Saisissez la Longueur et la Largeur à gauche. Le calculateur orientera automatiquement le moule et sélectionnera la plaque la plus compacte (<strong style="color:#10b981">PETIT</strong>, <strong style="color:#60a5fa">INTER</strong> ou <strong style="color:#a78bfa">GRAND</strong>).
+                            Saisissez la Longueur et la Largeur à gauche. Le calculateur orientera automatiquement le moule et sélectionnera la plaque offrant <strong>le plus de marge de manœuvre</strong> (<strong style="color:#10b981">PETIT</strong>, <strong style="color:#60a5fa">INTER</strong> ou <strong style="color:#a78bfa">GRAND</strong>).
                         </p>
                     </div>
                 `;
 
-                const previewPlaque = PLAQUES.find(p => p.id === manualPreviewPlateId) || PLAQUES[1];
+                const previewPlaque = PLAQUES.find(p => p.id === manualPreviewPlateId) || PLAQUES[2];
                 renderTable(null, null, previewPlaque.id);
-                drawSvg(previewPlaque, null, null, false);
+                drawSvg(previewPlaque, null, null);
                 return;
             }
 
-            // Normalisation automatique de l'orientation
-            const isRotated = rawW > rawL;
-            const L_eff = Math.round(Math.max(rawL, rawW) + 2 * marge);
-            const l_eff = Math.round(Math.min(rawL, rawW) + 2 * marge);
+            // Dimensions effectives du moule en mm avec tolérance de chaque côté
+            const L_eff_mm = Math.round((rawL * toMm + 2 * tolMm) * 100) / 100;
+            const l_eff_mm = Math.round((rawW * toMm + 2 * tolMm) * 100) / 100;
 
-            // Évaluation dans l'ordre de priorité PETIT > INTER > GRAND
-            const evaluations = PLAQUES.map(p => evaluatePlate(p, L_eff, l_eff));
+            // Évaluation de toutes les plaques
+            const evaluations = PLAQUES.map(p => evaluatePlate(p, L_eff_mm, l_eff_mm));
             const compatibles = evaluations.filter(ev => ev.isCompatible);
-            const recommended = compatibles.length > 0 ? compatibles[0] : null;
-            const otherCompatibles = compatibles.slice(1);
+
+            // PRIORITÉ : cadre où il y a le PLUS de marge de manœuvre (marge minimale restante puis marge totale)
+            const sortedCompatibles = [...compatibles].sort((a, b) =>
+                (b.minMargin - a.minMargin) || (b.totalMargin - a.totalMargin)
+            );
+
+            const recommended = sortedCompatibles.length > 0 ? sortedCompatibles[0] : null;
+            const otherCompatibles = sortedCompatibles.slice(1);
 
             // Détermination de la plaque à afficher sur le schéma SVG
-            let activePlaque = null;
+            let activeEval = null;
             if (manualPreviewPlateId) {
-                activePlaque = PLAQUES.find(p => p.id === manualPreviewPlateId);
+                activeEval = evaluations.find(ev => ev.plaque.id === manualPreviewPlateId);
             } else if (recommended) {
-                activePlaque = recommended.plaque;
+                activeEval = recommended;
             } else {
-                // Si hors gabarit, afficher la plaque GRAND par défaut pour visualiser le dépassement
-                activePlaque = PLAQUES[2];
+                activeEval = evaluations[2]; // GRAND par défaut en cas de dépassement
             }
 
             // Rendu de la carte de verdict
             if (recommended) {
                 const p = recommended.plaque;
-                const halfRemL = Math.floor(recommended.remL / 2);
-                const halfRemW = Math.floor(recommended.remW / 2);
+                const halfRemL = recommended.remL / 2;
+                const halfRemW = recommended.remW / 2;
 
                 const badges = [];
-                if (isRotated) {
+                if (recommended.isRotated) {
                     badges.push(`
                         <span class="info-chip chip-warn">
                             <svg class="icon-svg-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                             </svg>
-                            Rotation 90° appliquée (${L_eff} mm en Longueur)
+                            Rotation 90° appliquée (${formatVal(recommended.usedL)} ${currentUnit} en Longueur)
                         </span>
                     `);
                 }
-                if (marge > 0) {
+                if (tolMm > 0) {
                     badges.push(`
                         <span class="info-chip mono">
-                            Marge incluse : +${marge} mm / côté
+                            Tolérance incluse : +${formatVal(tolMm)} ${currentUnit} / côté
                         </span>
                     `);
                 }
@@ -1151,23 +1156,23 @@
                     <div class="verdict-box ${p.verdictClass}">
                         <div class="verdict-top">
                             <div>
-                                <span class="verdict-pill ${p.pillClass}">Plaque Recommandée</span>
+                                <span class="verdict-pill ${p.pillClass}">Plaque Recommandée (Marge Max)</span>
                                 <div class="verdict-name-row">
                                     <span class="verdict-name ${p.textClass}">${p.nom}</span>
-                                    <span class="verdict-dims mono">Moule : ${L_eff} × ${l_eff} mm</span>
+                                    <span class="verdict-dims mono">Moule : ${formatVal(recommended.usedL)} × ${formatVal(recommended.usedW)} ${currentUnit}</span>
                                 </div>
                                 <div style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 6px;" class="mono">
-                                    Plage ${p.nom} : ${p.minL}×${p.minW} min → ${p.maxL}×${p.maxW} max
+                                    Plage ${p.nom} : ${formatVal(p.minL)}×${formatVal(p.minW)} min → ${formatVal(p.maxL)}×${formatVal(p.maxW)} max (${currentUnit})
                                 </div>
                             </div>
 
                             <div class="verdict-metrics">
-                                <div class="metric-label">Marges restantes (vs MAX)</div>
+                                <div class="metric-label">Marges de manœuvre (vs MAX)</div>
                                 <div class="metric-val mono">
-                                    L : +${recommended.remL} mm <span style="color:var(--text-muted)">|</span> l : +${recommended.remW} mm
+                                    L : +${formatVal(recommended.remL)} ${currentUnit} <span style="color:var(--text-muted)">|</span> l : +${formatVal(recommended.remW)} ${currentUnit}
                                 </div>
                                 <div class="metric-sub mono">
-                                    Par côté : ~${halfRemL} mm (L) • ~${halfRemW} mm (l)
+                                    Par côté : ~${formatVal(halfRemL)} ${currentUnit} (L) • ~${formatVal(halfRemW)} ${currentUnit} (l)
                                 </div>
                                 <div class="metric-sub mono" style="margin-top: 5px; color: #cbd5e1;">
                                     Occupation fenêtre : <strong>${recommended.occupancyPct}%</strong>
@@ -1180,6 +1185,7 @@
                 `;
             } else {
                 // HORS GABARIT
+                const displayEval = evaluations[0];
                 const errorsHtml = evaluations.map(ev => `
                     <li class="error-item">
                         <strong style="color: #f1f5f9;">${ev.plaque.nom}</strong>
@@ -1194,9 +1200,8 @@
                                 <span class="verdict-pill pill-error">Alerte Dimensions</span>
                                 <div class="verdict-name-row">
                                     <span class="verdict-name text-error">HORS GABARIT</span>
-                                    <span class="verdict-dims mono">${L_eff} × ${l_eff} mm</span>
+                                    <span class="verdict-dims mono">${formatVal(displayEval.usedL)} × ${formatVal(displayEval.usedW)} ${currentUnit}</span>
                                 </div>
-                                ${isRotated ? `<div style="font-size: 0.78rem; color: #fbbf24; margin-top: 4px;">Rotation 90° appliquée automatiquement</div>` : ''}
                             </div>
                         </div>
 
@@ -1207,8 +1212,8 @@
                 `;
             }
 
-            renderTable(evaluations, recommended ? recommended.plaque.id : null, activePlaque.id);
-            drawSvg(activePlaque, L_eff, l_eff, recommended !== null || activePlaque !== null);
+            renderTable(evaluations, recommended ? recommended.plaque.id : null, activeEval.plaque.id);
+            drawSvg(activeEval.plaque, activeEval.usedL, activeEval.usedW);
         }
 
         /**
@@ -1233,9 +1238,9 @@
                     if (ev.isCompatible) {
                         detailCell = `
                             <span class="mono" style="font-size: 0.82rem; color: #cbd5e1;">
-                                Reste L: <strong style="color: #10b981;">+${ev.remL} mm</strong>
+                                Marge L: <strong style="color: #10b981;">+${formatVal(ev.remL)} ${currentUnit}</strong>
                                 <span style="color: var(--text-muted); margin: 0 6px;">|</span>
-                                l: <strong style="color: #10b981;">+${ev.remW} mm</strong>
+                                l: <strong style="color: #10b981;">+${formatVal(ev.remW)} ${currentUnit}</strong>
                             </span>
                         `;
                         if (isRec) {
@@ -1262,10 +1267,10 @@
                             </span>
                         </td>
                         <td class="mono" style="color: var(--text-secondary);">
-                            ${plaque.minL} × ${plaque.minW} mm
+                            ${formatVal(plaque.minL)} × ${formatVal(plaque.minW)} ${currentUnit}
                         </td>
                         <td class="mono" style="color: var(--text-primary); font-weight: 600;">
-                            ${plaque.maxL} × ${plaque.maxW} mm
+                            ${formatVal(plaque.maxL)} × ${formatVal(plaque.maxW)} ${currentUnit}
                         </td>
                         <td>${detailCell}</td>
                         <td style="text-align: right;">${statusBadge}</td>
@@ -1276,22 +1281,19 @@
 
         /**
          * Dessine le schéma technique à l'échelle dans un repère fixe de 3000 × 2000 mm
-         * pour conserver une proportion visuelle fidèle entre PETIT, INTER et GRAND.
          */
-        function drawSvg(plaque, moldL, moldW) {
+        function drawSvg(plaque, moldL_mm, moldW_mm) {
             const svg = document.getElementById('blueprintSvg');
             const schemaLabel = document.getElementById('schemaLabel');
             const swatch = document.getElementById('legendMoldSwatch');
 
-            schemaLabel.textContent = `Aperçu gabarit : Plaque ${plaque.nom} (Repère fixe 3000 × 2000 mm)`;
+            schemaLabel.textContent = `Aperçu gabarit : Plaque ${plaque.nom} (Repère fixe ${formatVal(3000)} × ${formatVal(2000)} ${currentUnit})`;
             swatch.style.borderColor = plaque.color;
             swatch.style.backgroundColor = plaque.fillRgba;
 
-            // Dimensions internes du viewBox SVG
             const vbW = 680;
             const vbH = 390;
 
-            // Marges d'affichage autour de la zone utile
             const padLeft = 78;
             const padRight = 82;
             const padTop = 44;
@@ -1300,7 +1302,6 @@
             const drawW = vbW - padLeft - padRight;
             const drawH = vbH - padTop - padBottom;
 
-            // Repère fixe 3000 x 2000 mm pour une vraie comparaison d'échelle entre les 3 plaques
             const refMaxL = 3000;
             const refMaxW = 2000;
             const scale = Math.min(drawW / refMaxL, drawH / refMaxW);
@@ -1308,37 +1309,34 @@
             const centerX = padLeft + drawW / 2;
             const centerY = padTop + drawH / 2;
 
-            // Rectangle MAX de la plaque
             const pMaxW = plaque.maxL * scale;
             const pMaxH = plaque.maxW * scale;
             const pMaxX = centerX - pMaxW / 2;
             const pMaxY = centerY - pMaxH / 2;
 
-            // Rectangle MIN de la plaque
             const pMinW = plaque.minL * scale;
             const pMinH = plaque.minW * scale;
             const pMinX = centerX - pMinW / 2;
             const pMinY = centerY - pMinH / 2;
 
-            // Rectangle de référence 3000 x 2000 (cadre discret d'atelier)
             const refW = refMaxL * scale;
             const refH = refMaxW * scale;
             const refX = centerX - refW / 2;
             const refY = centerY - refH / 2;
 
             let moldSvg = '';
-            if (moldL !== null && moldW !== null) {
-                const mW = moldL * scale;
-                const mH = moldW * scale;
+            if (moldL_mm !== null && moldW_mm !== null) {
+                const mW = moldL_mm * scale;
+                const mH = moldW_mm * scale;
                 const mX = centerX - mW / 2;
                 const mY = centerY - mH / 2;
 
-                const fitsInMax = (moldL <= plaque.maxL && moldW <= plaque.maxW && moldL >= plaque.minL && moldW >= plaque.minW);
+                const fitsInMax = (moldL_mm <= plaque.maxL && moldW_mm <= plaque.maxW && moldL_mm >= plaque.minL && moldW_mm >= plaque.minW);
                 const mStroke = fitsInMax ? plaque.color : '#ef4444';
                 const mFill = fitsInMax ? plaque.fillRgba : 'rgba(239, 68, 68, 0.22)';
 
-                const remSideL = Math.round((plaque.maxL - moldL) / 2);
-                const remSideW = Math.round((plaque.maxW - moldW) / 2);
+                const remSideL = (plaque.maxL - moldL_mm) / 2;
+                const remSideW = (plaque.maxW - moldW_mm) / 2;
 
                 moldSvg = `
                     <!-- Bloc Moule -->
@@ -1352,13 +1350,13 @@
                           stroke="${mStroke}" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 3" />
 
                     <!-- Cartouche cotes du moule -->
-                    <rect x="${centerX - 76}" y="${centerY - 17}" width="152" height="34" rx="5"
+                    <rect x="${centerX - 82}" y="${centerY - 17}" width="164" height="34" rx="5"
                           fill="#0b0e14" fill-opacity="0.9" stroke="${mStroke}" stroke-width="1" />
                     <text x="${centerX}" y="${centerY - 2}" fill="#f1f5f9" font-family="sans-serif" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.6">
                         MOULE
                     </text>
                     <text x="${centerX}" y="${centerY + 11}" fill="${mStroke}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
-                        ${moldL} × ${moldW} mm
+                        ${formatVal(moldL_mm)} × ${formatVal(moldW_mm)} ${currentUnit}
                     </text>
 
                     <!-- Flèche marge droite (si moule < MAX) -->
@@ -1366,7 +1364,7 @@
                         <line x1="${mX + mW}" y1="${centerY}" x2="${pMaxX + pMaxW}" y2="${centerY}"
                               stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" />
                         <text x="${pMaxX + pMaxW + 7}" y="${centerY + 4}" fill="#cbd5e1" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="start">
-                            +${remSideL}mm
+                            +${formatVal(remSideL)}${currentUnit}
                         </text>
                     ` : ''}
 
@@ -1375,14 +1373,14 @@
                         <line x1="${centerX}" y1="${mY + mH}" x2="${centerX}" y2="${pMaxY + pMaxH}"
                               stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" />
                         <text x="${centerX}" y="${pMaxY + pMaxH + 15}" fill="#cbd5e1" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
-                            Marge bord : +${remSideW} mm
+                            Marge bord : +${formatVal(remSideW)} ${currentUnit}
                         </text>
                     ` : ''}
                 `;
             } else {
                 moldSvg = `
                     <text x="${centerX}" y="${centerY + 4}" fill="#64748b" font-family="sans-serif" font-size="12" font-weight="600" text-anchor="middle">
-                        Gabarit ${plaque.nom} (${plaque.minL}×${plaque.minW} à ${plaque.maxL}×${plaque.maxW} mm)
+                        Gabarit ${plaque.nom} (${formatVal(plaque.minL)}×${formatVal(plaque.minW)} à ${formatVal(plaque.maxL)}×${formatVal(plaque.maxW)} ${currentUnit})
                     </text>
                 `;
             }
@@ -1410,7 +1408,7 @@
                 <line x1="${pMaxX}" y1="${pMaxY - 16}" x2="${pMaxX}" y2="${pMaxY - 8}" stroke="#64748b" stroke-width="1" />
                 <line x1="${pMaxX + pMaxW}" y1="${pMaxY - 16}" x2="${pMaxX + pMaxW}" y2="${pMaxY - 8}" stroke="#64748b" stroke-width="1" />
                 <text x="${centerX}" y="${pMaxY - 17}" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
-                    MAX ${plaque.nom} : ${plaque.maxL} mm
+                    MAX ${plaque.nom} : ${formatVal(plaque.maxL)} ${currentUnit}
                 </text>
 
                 <!-- Cote MAX Largeur (Gauche) -->
@@ -1419,14 +1417,14 @@
                 <line x1="${pMaxX - 16}" y1="${pMaxY + pMaxH}" x2="${pMaxX - 8}" y2="${pMaxY + pMaxH}" stroke="#64748b" stroke-width="1" />
                 <text x="${pMaxX - 20}" y="${centerY}" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle"
                       transform="rotate(-90, ${pMaxX - 20}, ${centerY})">
-                    MAX : ${plaque.maxW} mm
+                    MAX : ${formatVal(plaque.maxW)} ${currentUnit}
                 </text>
 
                 <!-- Zone MIN de la plaque (pointillés ambre) -->
                 <rect x="${pMinX}" y="${pMinY}" width="${pMinW}" height="${pMinH}"
                       fill="none" stroke="#f59e0b" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 4" rx="2" />
                 <text x="${pMinX + 6}" y="${pMinY + pMinH - 6}" fill="#fbbf24" font-family="monospace" font-size="9.5" font-weight="700">
-                    MIN ${plaque.minL}×${plaque.minW}
+                    MIN ${formatVal(plaque.minL)}×${formatVal(plaque.minW)}
                 </text>
 
                 <!-- Moule & Cotes -->
