@@ -791,7 +791,7 @@
                     </div>
 
                     <div class="field-group">
-                        <label id="labelTolerance" for="inputMarge">Tolérance (mm)</label>
+                        <label id="labelTolerance" for="inputMarge">Tolérance</label>
                         <div class="input-wrapper">
                             <input
                                 type="number"
@@ -953,7 +953,7 @@
             // Mise à jour des libellés, placeholders et suffixes
             document.getElementById('labelLongueur').textContent = `Longueur du moule (${currentUnit})`;
             document.getElementById('labelLargeur').textContent = `Largeur du moule (${currentUnit})`;
-            document.getElementById('labelTolerance').textContent = `Tolérance (${currentUnit})`;
+            document.getElementById('labelTolerance').textContent = `Tolérance`;
 
             document.getElementById('inputLongueur').placeholder = currentUnit === 'mm' ? 'Ex: 1850' : 'Ex: 185';
             document.getElementById('inputLargeur').placeholder = currentUnit === 'mm' ? 'Ex: 900' : 'Ex: 90';
@@ -1026,17 +1026,22 @@
             }
 
             const issues = [];
+            let statusType = 'ok';
             if (bestOrient.diffMinL < 0) {
                 issues.push(`${formatVal(bestOrient.diffMinL)} ${currentUnit} sur L (min ${formatVal(plaque.minL)})`);
+                statusType = 'too-small';
             }
             if (bestOrient.diffMinW < 0) {
                 issues.push(`${formatVal(bestOrient.diffMinW)} ${currentUnit} sur l (min ${formatVal(plaque.minW)})`);
+                statusType = 'too-small';
             }
             if (bestOrient.remL < 0) {
                 issues.push(`+${formatVal(Math.abs(bestOrient.remL))} ${currentUnit} sur L (MAX ${formatVal(plaque.maxL)})`);
+                statusType = 'too-large';
             }
             if (bestOrient.remW < 0) {
                 issues.push(`+${formatVal(Math.abs(bestOrient.remW))} ${currentUnit} sur l (MAX ${formatVal(plaque.maxW)})`);
+                statusType = 'too-large';
             }
 
             const moldArea = bestOrient.L * bestOrient.W;
@@ -1046,6 +1051,7 @@
             return {
                 plaque,
                 isCompatible,
+                statusType,
                 issues,
                 usedL: bestOrient.L,
                 usedW: bestOrient.W,
@@ -1244,7 +1250,7 @@
                             </span>
                         `;
                         if (isRec) {
-                            statusBadge = `<span class="status-tag tag-rec">✓ RECOMMANDÉE</span>`;
+                            statusBadge = `<span class="status-tag tag-rec">✓ Recommandé</span>`;
                         } else {
                             statusBadge = `<span class="status-tag tag-ok">Compatible</span>`;
                         }
@@ -1254,7 +1260,8 @@
                                 ${ev.issues.join(' • ')}
                             </span>
                         `;
-                        statusBadge = `<span class="status-tag tag-ko">Incompatible</span>`;
+                        const koLabel = ev.statusType === 'too-small' ? 'Trop petit' : 'Trop grand';
+                        statusBadge = `<span class="status-tag tag-ko">${koLabel}</span>`;
                     }
                 }
 
@@ -1386,14 +1393,8 @@
             }
 
             svg.innerHTML = `
-                <defs>
-                    <pattern id="atelierGrid" width="20" height="20" patternUnits="userSpaceOnUse">
-                        <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#182032" stroke-width="0.7"/>
-                    </pattern>
-                </defs>
-
-                <!-- Grille de fond -->
-                <rect width="${vbW}" height="${vbH}" fill="url(#atelierGrid)" rx="8" />
+                <!-- Fond uni sombre sans grille -->
+                <rect width="${vbW}" height="${vbH}" fill="#080a0f" rx="8" />
 
                 <!-- Cadre repère absolu 3000 x 2000 mm -->
                 <rect x="${refX}" y="${refY}" width="${refW}" height="${refH}"
