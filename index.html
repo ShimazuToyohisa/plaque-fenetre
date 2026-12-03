@@ -292,6 +292,40 @@
             border-radius: 10px;
         }
 
+        /* Barre de sélection rapide de tolérance (+0 à +6 mm) */
+        .tol-presets {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 8px;
+        }
+
+        .tol-btn {
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 6px 2px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .tol-btn:hover {
+            border-color: #475569;
+            color: var(--text-primary);
+            background-color: var(--bg-hover);
+        }
+
+        .tol-btn.active {
+            background-color: rgba(59, 130, 246, 0.18);
+            border-color: var(--color-inter);
+            color: #60a5fa;
+        }
+
         /* Suppression des flèches natives sur input number */
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
@@ -435,12 +469,50 @@
             color: #cbd5e1;
         }
 
+        .verdict-opening {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-top: 8px;
+        }
+
         .verdict-metrics {
             background-color: rgba(11, 14, 20, 0.85);
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 12px 14px;
             min-width: 215px;
+        }
+
+        .verdict-debit {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1.5px solid rgba(16, 185, 129, 0.45);
+            border-radius: 12px;
+            padding: 14px 16px;
+            min-width: 250px;
+            margin-left: auto;
+        }
+
+        .debit-title {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--color-petit);
+            margin-bottom: 6px;
+        }
+
+        .debit-main-val {
+            font-size: 1.45rem;
+            font-weight: 900;
+            color: #f1f5f9;
+            margin-bottom: 6px;
+        }
+
+        .debit-sub {
+            font-size: 0.76rem;
+            color: #cbd5e1;
+            line-height: 1.5;
         }
 
         .verdict-debit {
@@ -580,18 +652,19 @@
             gap: 6px;
         }
 
-        .swatch-max {
+        .swatch-bars {
             width: 14px;
             height: 10px;
-            border: 1.5px solid #64748b;
-            background-color: #131722;
+            border: 1.5px solid #475569;
+            background-color: #262b36;
             border-radius: 2px;
         }
 
-        .swatch-min {
+        .swatch-opening {
             width: 14px;
             height: 10px;
-            border: 1.5px dashed #f59e0b;
+            border: 1.5px solid #3b82f6;
+            background-color: transparent;
             border-radius: 2px;
         }
 
@@ -599,8 +672,16 @@
             width: 14px;
             height: 10px;
             border-radius: 2px;
-            border: 1.5px solid var(--color-petit);
-            background-color: rgba(16, 185, 129, 0.35);
+            border: 1.5px solid #f59e0b;
+            background-color: rgba(245, 158, 11, 0.25);
+        }
+
+        .swatch-sheet {
+            width: 14px;
+            height: 10px;
+            border: 1.5px dashed #10b981;
+            background-color: transparent;
+            border-radius: 2px;
         }
 
         .svg-container {
@@ -822,7 +903,7 @@
                     </div>
 
                     <div class="field-group">
-                        <label id="labelTolerance" for="inputMarge">Tolérance</label>
+                        <label id="labelTolerance" for="inputMarge">Tolérance (0 à +6 mm / côté)</label>
                         <div class="input-wrapper">
                             <input
                                 type="number"
@@ -831,12 +912,13 @@
                                 inputmode="decimal"
                                 step="any"
                                 min="0"
-                                max="500"
+                                max="6"
                                 value="0"
                                 oninput="onInputChanged()"
                             >
                             <span id="suffixTolerance" class="input-suffix">mm / côté</span>
                         </div>
+                        <div class="tol-presets" id="tolPresets" role="group" aria-label="Sélection rapide de tolérance"></div>
                     </div>
                 </div>
             </section>
@@ -849,15 +931,16 @@
                 <!-- Schéma SVG interactif -->
                 <div class="schema-section">
                     <div class="schema-header">
-                        <span class="schema-title" id="schemaLabel">Aperçu gabarit à l'échelle (Repère 3000 × 2000 mm)</span>
+                        <span class="schema-title" id="schemaLabel">Aperçu table & cadre : Plaque INTER</span>
                         <div class="schema-legend">
-                            <span class="legend-item"><span class="swatch-max"></span> MAX Plaque</span>
-                            <span class="legend-item"><span class="swatch-min"></span> MIN Plaque</span>
-                            <span class="legend-item"><span class="swatch-mold" id="legendMoldSwatch"></span> Moule</span>
+                            <span class="legend-item"><span class="swatch-bars"></span> 4 règles table</span>
+                            <span class="legend-item"><span class="swatch-opening" id="legendOpeningSwatch"></span> Ouverture plaque</span>
+                            <span class="legend-item"><span class="swatch-mold"></span> Moule</span>
+                            <span class="legend-item"><span class="swatch-sheet"></span> Feuille débitée</span>
                         </div>
                     </div>
                     <div class="svg-container">
-                        <svg id="blueprintSvg" viewBox="0 0 680 390" role="img" aria-label="Schéma technique à l'échelle"></svg>
+                        <svg id="blueprintSvg" viewBox="0 0 680 390" role="img" aria-label="Schéma technique de la table à 4 règles en moulinette"></svg>
                     </div>
                 </div>
             </section>
@@ -948,11 +1031,36 @@
          */
         function formatVal(valMm) {
             if (currentUnit === 'cm') {
-                const cm = Math.round(valMm * 10) / 100;
-                return Number.isInteger(cm) ? String(cm) : cm.toFixed(1).replace(/\.0$/, '');
+                const cm = Math.round(valMm * 100) / 1000;
+                return Number.isInteger(cm) ? String(cm) : cm.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
             }
             const mm = Math.round(valMm * 10) / 10;
-            return Number.isInteger(mm) ? String(mm) : mm.toFixed(1).replace(/\.0$/, '');
+            return Number.isInteger(mm) ? String(mm) : mm.toFixed(1).replace(/\.0$/, '').replace('.', ',');
+        }
+
+        /**
+         * Génère la barre de 7 boutons rapides pour la tolérance machine (0 à +6 mm / 0 à +0,6 cm)
+         */
+        function renderTolPresets(activeTolMm) {
+            const container = document.getElementById('tolPresets');
+            const stepsMm = [0, 1, 2, 3, 4, 5, 6];
+
+            container.innerHTML = stepsMm.map(mm => {
+                const isSelected = Math.abs(activeTolMm - mm) < 0.01;
+                const label = currentUnit === 'mm'
+                    ? `+${mm}`
+                    : `+${(mm / 10).toFixed(1).replace('.0', '').replace('.', ',')}`;
+                return `<button type="button" class="tol-btn ${isSelected ? 'active' : ''}" onclick="setToleranceMm(${mm})">${label}</button>`;
+            }).join('');
+        }
+
+        /**
+         * Applique une tolérance rapide (en mm) dans le champ de saisie
+         */
+        function setToleranceMm(mm) {
+            const input = document.getElementById('inputMarge');
+            input.value = (currentUnit === 'cm') ? (mm / 10) : mm;
+            onInputChanged();
         }
 
         /**
@@ -968,7 +1076,7 @@
                 const el = document.getElementById(id);
                 const val = parseFloat(el.value);
                 if (!isNaN(val)) {
-                    const converted = Math.round(val * factor * 100) / 100;
+                    const converted = Math.round(val * factor * 1000) / 1000;
                     el.value = converted;
                 }
             });
@@ -979,13 +1087,16 @@
             document.getElementById('btnUnitMm').classList.toggle('active', currentUnit === 'mm');
             document.getElementById('btnUnitCm').classList.toggle('active', currentUnit === 'cm');
 
-            // Mise à jour des libellés, placeholders et suffixes
+            // Mise à jour des libellés, placeholders, bornes et suffixes
             document.getElementById('labelLongueur').textContent = `Longueur du moule (${currentUnit})`;
             document.getElementById('labelLargeur').textContent = `Largeur du moule (${currentUnit})`;
-            document.getElementById('labelTolerance').textContent = `Tolérance`;
+            document.getElementById('labelTolerance').textContent = currentUnit === 'mm'
+                ? 'Tolérance (0 à +6 mm / côté)'
+                : 'Tolérance (0 à +0,6 cm / côté)';
 
             document.getElementById('inputLongueur').placeholder = currentUnit === 'mm' ? 'Ex: 1850' : 'Ex: 185';
             document.getElementById('inputLargeur').placeholder = currentUnit === 'mm' ? 'Ex: 900' : 'Ex: 90';
+            document.getElementById('inputMarge').max = currentUnit === 'mm' ? '6' : '0.6';
 
             document.getElementById('suffixLongueur').textContent = currentUnit;
             document.getElementById('suffixLargeur').textContent = currentUnit;
@@ -995,11 +1106,250 @@
         }
 
         /**
-         * Déclenché à chaque modification des champs numériques
+         * Évalue une plaque en comparant l'ouverture de la plaque fenêtre (ouvL × ouvl)
+         * aux bornes MIN et MAX de la plaque.
          */
-        function onInputChanged() {
-            manualPreviewPlateId = null;
-            updateApp();
+        function evaluatePlate(plaque, ouvL_mm, ouvl_mm, wasRotated) {
+            const diffMinL = ouvL_mm - plaque.minL;
+            const diffMinW = ouvl_mm - plaque.minW;
+            const remL = plaque.maxL - ouvL_mm;
+            const remW = plaque.maxW - ouvl_mm;
+            const isCompatible = (diffMinL >= 0 && diffMinW >= 0 && remL >= 0 && remW >= 0);
+
+            const issues = [];
+            if (diffMinL < 0) {
+                issues.push(`${formatVal(diffMinL)} ${currentUnit} sur L (min ${formatVal(plaque.minL)})`);
+            }
+            if (diffMinW < 0) {
+                issues.push(`${formatVal(diffMinW)} ${currentUnit} sur l (min ${formatVal(plaque.minW)})`);
+            }
+            if (remL < 0) {
+                issues.push(`+${formatVal(Math.abs(remL))} ${currentUnit} sur L (MAX ${formatVal(plaque.maxL)})`);
+            }
+            if (remW < 0) {
+                issues.push(`+${formatVal(Math.abs(remW))} ${currentUnit} sur l (MAX ${formatVal(plaque.maxW)})`);
+            }
+
+            return {
+                plaque,
+                isCompatible,
+                issues,
+                usedL: ouvL_mm,
+                usedW: ouvl_mm,
+                isRotated: wasRotated,
+                remL,
+                remW,
+                minMargin: Math.min(remL, remW),
+                totalMargin: remL + remW
+            };
+        }
+
+        /**
+         * Met à jour l'ensemble de l'interface (Verdict, Schéma SVG, Tableau)
+         */
+        function updateApp() {
+            const rawL = parseFloat(document.getElementById('inputLongueur').value);
+            const rawW = parseFloat(document.getElementById('inputLargeur').value);
+            const inputMargeEl = document.getElementById('inputMarge');
+            let rawTol = parseFloat(inputMargeEl.value);
+
+            const toMm = (currentUnit === 'cm') ? 10 : 1;
+
+            // Bornage strict de la tolérance machine entre 0 et +6 mm (0 à +0,6 cm)
+            let tolMm = 0;
+            if (!isNaN(rawTol)) {
+                tolMm = Math.round(rawTol * toMm * 100) / 100;
+                if (tolMm < 0) {
+                    tolMm = 0;
+                    inputMargeEl.value = 0;
+                } else if (tolMm > 6) {
+                    tolMm = 6;
+                    inputMargeEl.value = (currentUnit === 'cm') ? 0.6 : 6;
+                }
+            }
+
+            renderTolPresets(tolMm);
+
+            const hasValidDims = (!isNaN(rawL) && !isNaN(rawW) && rawL > 0 && rawW > 0);
+            const verdictContainer = document.getElementById('verdictContainer');
+
+            if (!hasValidDims) {
+                verdictContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon-box">
+                            <svg class="icon-svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                        <div class="empty-title">En attente des dimensions du moule</div>
+                        <p class="empty-desc">
+                            Saisissez la Longueur et la Largeur à gauche. Le calculateur déterminera l'ouverture de la plaque fenêtre, le cadre offrant <strong>le plus de marge de manœuvre</strong> (<strong style="color:#10b981">PETIT</strong>, <strong style="color:#60a5fa">INTER</strong> ou <strong style="color:#a78bfa">GRAND</strong>) ainsi que la <strong>taille de débit</strong>.
+                        </p>
+                    </div>
+                `;
+
+                const previewPlaque = PLAQUES.find(p => p.id === manualPreviewPlateId) || PLAQUES[1];
+                renderTable(null, null, previewPlaque.id);
+                drawSvg(previewPlaque, null, null, null, null, null, null);
+                return;
+            }
+
+            // Normalisation automatique : Longueur = plus grande cote, Largeur = plus petite cote
+            const input1Mm = Math.round(rawL * toMm * 100) / 100;
+            const input2Mm = Math.round(rawW * toMm * 100) / 100;
+            const moldLMm = Math.max(input1Mm, input2Mm);
+            const moldWMm = Math.min(input1Mm, input2Mm);
+            const wasRotated = input2Mm > input1Mm;
+
+            // 1. Ouverture de la plaque fenêtre (Moule + tolérance de chaque côté)
+            const ouvLMm = Math.round((moldLMm + 2 * tolMm) * 100) / 100;
+            const ouvWMm = Math.round((moldWMm + 2 * tolMm) * 100) / 100;
+
+            // 2. Taille de débit recommandée (à partir de l'ouverture de la plaque : +3 cm/côté en L, +2,5 cm/côté en l)
+            const addDebitLMm = 60; // +30 mm (+3 cm) de chaque côté
+            const addDebitWMm = 50; // +25 mm (+2,5 cm) de chaque côté
+            const debitLMm = Math.round((ouvLMm + addDebitLMm) * 100) / 100;
+            const debitWMm = Math.round((ouvWMm + addDebitWMm) * 100) / 100;
+
+            // Évaluation des 3 plaques sur l'ouverture de plaque calculée
+            const evaluations = PLAQUES.map(p => evaluatePlate(p, ouvLMm, ouvWMm, wasRotated));
+            const compatibles = evaluations.filter(ev => ev.isCompatible);
+
+            // PRIORITÉ : cadre où il y a le PLUS de marge de manœuvre
+            const sortedCompatibles = [...compatibles].sort((a, b) =>
+                (b.minMargin - a.minMargin) || (b.totalMargin - a.totalMargin)
+            );
+
+            const recommended = sortedCompatibles.length > 0 ? sortedCompatibles[0] : null;
+            const otherCompatibles = sortedCompatibles.slice(1);
+
+            // Détermination de la plaque à afficher sur le schéma SVG
+            let activeEval = null;
+            if (manualPreviewPlateId) {
+                activeEval = evaluations.find(ev => ev.plaque.id === manualPreviewPlateId);
+            } else if (recommended) {
+                activeEval = recommended;
+            } else {
+                activeEval = evaluations[2]; // GRAND par défaut en cas de dépassement
+            }
+
+            // Bloc de droite : Taille de débit recommandée (affiché dans tous les cas dès que les cotes sont saisies)
+            const debitDetailL = currentUnit === 'mm'
+                ? `Longueur : ${formatVal(ouvLMm)} + 60 mm (+3 cm / côté)`
+                : `Longueur : ${formatVal(ouvLMm)} + 6 cm (+3 cm / côté)`;
+            const debitDetailW = currentUnit === 'mm'
+                ? `Largeur : ${formatVal(ouvWMm)} + 50 mm (+2,5 cm / côté)`
+                : `Largeur : ${formatVal(ouvWMm)} + 5 cm (+2,5 cm / côté)`;
+
+            const debitCardHtml = `
+                <div class="verdict-debit">
+                    <div class="debit-title">Taille de débit recommandée</div>
+                    <div class="debit-main-val mono">
+                        ${formatVal(debitLMm)} × ${formatVal(debitWMm)} ${currentUnit}
+                    </div>
+                    <div class="debit-sub mono">
+                        ${debitDetailL}<br>
+                        ${debitDetailW}
+                    </div>
+                </div>
+            `;
+
+            // Rendu de la carte de verdict
+            if (recommended) {
+                const p = recommended.plaque;
+                const halfRemL = recommended.remL / 2;
+                const halfRemW = recommended.remW / 2;
+
+                const badges = [];
+                if (recommended.isRotated) {
+                    badges.push(`
+                        <span class="info-chip chip-warn">
+                            <svg class="icon-svg-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                            </svg>
+                            Rotation 90° appliquée (${formatVal(moldLMm)} ${currentUnit} en Longueur)
+                        </span>
+                    `);
+                }
+                if (tolMm > 0) {
+                    badges.push(`
+                        <span class="info-chip mono">
+                            Tolérance incluse : +${formatVal(tolMm)} ${currentUnit} / côté
+                        </span>
+                    `);
+                }
+                if (otherCompatibles.length > 0) {
+                    const names = otherCompatibles.map(c => c.plaque.nom).join(' et ');
+                    badges.push(`
+                        <span class="info-chip">
+                            Compatible aussi avec <strong style="color:#ffffff;">${names}</strong>
+                        </span>
+                    `);
+                }
+
+                verdictContainer.innerHTML = `
+                    <div class="verdict-box ${p.verdictClass}">
+                        <div class="verdict-top">
+                            <div>
+                                <span class="verdict-pill ${p.pillClass}">Plaque Recommandée (Marge Max)</span>
+                                <div class="verdict-name-row">
+                                    <span class="verdict-name ${p.textClass}">${p.nom}</span>
+                                </div>
+                                <div class="verdict-opening mono">
+                                    Ouverture plaque : <strong>${formatVal(ouvLMm)} × ${formatVal(ouvWMm)} ${currentUnit}</strong>
+                                </div>
+
+                                <div class="verdict-metrics" style="margin-top: 12px;">
+                                    <div class="metric-label">Marges de manœuvre (vs MAX)</div>
+                                    <div class="metric-val mono">
+                                        L : +${formatVal(recommended.remL)} ${currentUnit} <span style="color:var(--text-muted)">|</span> l : +${formatVal(recommended.remW)} ${currentUnit}
+                                    </div>
+                                    <div class="metric-sub mono">
+                                        Par côté : ~${formatVal(halfRemL)} ${currentUnit} (L) • ~${formatVal(halfRemW)} ${currentUnit} (l)
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${debitCardHtml}
+                        </div>
+
+                        ${badges.length > 0 ? `<div class="badges-row">${badges.join('')}</div>` : ''}
+                    </div>
+                `;
+            } else {
+                // HORS GABARIT
+                const errorsHtml = evaluations.map(ev => `
+                    <li class="error-item">
+                        <strong style="color: #f1f5f9;">${ev.plaque.nom}</strong>
+                        <span class="mono" style="color: #fca5a5;">${ev.issues.join(' • ')}</span>
+                    </li>
+                `).join('');
+
+                verdictContainer.innerHTML = `
+                    <div class="verdict-box verdict-error">
+                        <div class="verdict-top">
+                            <div>
+                                <span class="verdict-pill pill-error">Alerte Dimensions</span>
+                                <div class="verdict-name-row">
+                                    <span class="verdict-name text-error">HORS GABARIT</span>
+                                </div>
+                                <div class="verdict-opening mono">
+                                    Ouverture plaque : <strong>${formatVal(ouvLMm)} × ${formatVal(ouvWMm)} ${currentUnit}</strong>
+                                </div>
+                            </div>
+
+                            ${debitCardHtml}
+                        </div>
+
+                        <ul class="error-list">
+                            ${errorsHtml}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            renderTable(evaluations, recommended ? recommended.plaque.id : null, activeEval.plaque.id);
+            drawSvg(activeEval.plaque, moldLMm, moldWMm, ouvLMm, ouvWMm, debitLMm, debitWMm);
         }
 
         /**
@@ -1297,16 +1647,16 @@
         }
 
         /**
-         * Dessine le schéma technique à l'échelle dans un repère fixe de 3000 × 2000 mm
+         * Dessine le schéma technique à l'échelle de la table machine (3000 × 2000 mm)
+         * avec les 4 règles coulissantes disposées en moulinette autour de l'ouverture de plaque.
          */
-        function drawSvg(plaque, moldL_mm, moldW_mm) {
+        function drawSvg(plaque, moldL_mm, moldW_mm, ouvL_mm, ouvW_mm, debitL_mm, debitW_mm) {
             const svg = document.getElementById('blueprintSvg');
             const schemaLabel = document.getElementById('schemaLabel');
-            const swatch = document.getElementById('legendMoldSwatch');
+            const openingSwatch = document.getElementById('legendOpeningSwatch');
 
-            schemaLabel.textContent = `Aperçu gabarit : Plaque ${plaque.nom} (Repère fixe ${formatVal(3000)} × ${formatVal(2000)} ${currentUnit})`;
-            swatch.style.borderColor = plaque.color;
-            swatch.style.backgroundColor = plaque.fillRgba;
+            schemaLabel.textContent = `Aperçu table & cadre : Plaque ${plaque.nom} (Repère fixe ${formatVal(3000)} × ${formatVal(2000)} ${currentUnit})`;
+            openingSwatch.style.borderColor = plaque.color;
 
             const vbW = 680;
             const vbH = 390;
@@ -1319,6 +1669,7 @@
             const drawW = vbW - padLeft - padRight;
             const drawH = vbH - padTop - padBottom;
 
+            // Repère fixe extérieur de la table machine (3000 × 2000 mm)
             const refMaxL = 3000;
             const refMaxW = 2000;
             const scale = Math.min(drawW / refMaxL, drawH / refMaxW);
@@ -1326,78 +1677,98 @@
             const centerX = padLeft + drawW / 2;
             const centerY = padTop + drawH / 2;
 
+            // Cadre extérieur fixe de la table (3000 × 2000)
+            const tableW = refMaxL * scale;
+            const tableH = refMaxW * scale;
+            const tableX = centerX - tableW / 2;
+            const tableY = centerY - tableH / 2;
+
+            // Gabarit MAX de la plaque sélectionnée (repère pointillé subtil)
             const pMaxW = plaque.maxL * scale;
             const pMaxH = plaque.maxW * scale;
             const pMaxX = centerX - pMaxW / 2;
             const pMaxY = centerY - pMaxH / 2;
 
-            const pMinW = plaque.minL * scale;
-            const pMinH = plaque.minW * scale;
-            const pMinX = centerX - pMinW / 2;
-            const pMinY = centerY - pMinH / 2;
+            // Dimension de l'ouverture de la fenêtre (par défaut l'ouverture MAX de la plaque si aucune saisie)
+            const curOuvL = (ouvL_mm !== null) ? ouvL_mm : plaque.maxL;
+            const curOuvW = (ouvW_mm !== null) ? ouvW_mm : plaque.maxW;
 
-            const refW = refMaxL * scale;
-            const refH = refMaxW * scale;
-            const refX = centerX - refW / 2;
-            const refY = centerY - refH / 2;
+            const openW = Math.min(curOuvL * scale, tableW - 12);
+            const openH = Math.min(curOuvW * scale, tableH - 12);
+            const openX = centerX - openW / 2;
+            const openY = centerY - openH / 2;
 
-            let moldSvg = '';
-            if (moldL_mm !== null && moldW_mm !== null) {
+            // Calcul géométrique des 4 règles coulissantes disposées en moulinette (pinwheel)
+            // conformément au schéma atelier :
+            // - Règle gauche : du bord gauche table jusqu'à openX, sur toute la hauteur (tableY -> tableY + tableH)
+            // - Règle haut   : de openX jusqu'au bord droit table, du haut table jusqu'à openY
+            // - Règle droite : de openX + openW jusqu'au bord droit table, de openY jusqu'au bas table
+            // - Règle bas    : du bord gauche table jusqu'à openX + openW, de openY + openH jusqu'au bas table
+            const barLeftW = Math.max(0, openX - tableX);
+            const barTopW = Math.max(0, (tableX + tableW) - openX);
+            const barTopH = Math.max(0, openY - tableY);
+            const barRightW = Math.max(0, (tableX + tableW) - (openX + openW));
+            const barRightH = Math.max(0, (tableY + tableH) - openY);
+            const barBottomW = Math.max(0, (openX + openW) - tableX);
+            const barBottomH = Math.max(0, (tableY + tableH) - (openY + openH));
+
+            let dynamicOverlaySvg = '';
+            if (moldL_mm !== null && moldW_mm !== null && ouvL_mm !== null && ouvW_mm !== null) {
                 const mW = moldL_mm * scale;
                 const mH = moldW_mm * scale;
                 const mX = centerX - mW / 2;
                 const mY = centerY - mH / 2;
 
-                const fitsInMax = (moldL_mm <= plaque.maxL && moldW_mm <= plaque.maxW && moldL_mm >= plaque.minL && moldW_mm >= plaque.minW);
-                const mStroke = fitsInMax ? plaque.color : '#ef4444';
-                const mFill = fitsInMax ? plaque.fillRgba : 'rgba(239, 68, 68, 0.22)';
+                const dW = debitL_mm * scale;
+                const dH = debitW_mm * scale;
+                const dX = centerX - dW / 2;
+                const dY = centerY - dH / 2;
 
-                const remSideL = (plaque.maxL - moldL_mm) / 2;
-                const remSideW = (plaque.maxW - moldW_mm) / 2;
+                const fitsInPlaque = (ouvL_mm <= plaque.maxL && ouvW_mm <= plaque.maxW && ouvL_mm >= plaque.minL && ouvW_mm >= plaque.minW);
+                const openStroke = fitsInPlaque ? plaque.color : '#ef4444';
 
-                moldSvg = `
-                    <!-- Bloc Moule -->
+                dynamicOverlaySvg = `
+                    <!-- Contour MAX de la plaque (repère discret) -->
+                    <rect x="${pMaxX}" y="${pMaxY}" width="${pMaxW}" height="${pMaxH}"
+                          fill="none" stroke="${plaque.color}" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="4 4" />
+
+                    <!-- Cadre exact de l'Ouverture plaque fenêtre -->
+                    <rect x="${openX}" y="${openY}" width="${openW}" height="${openH}"
+                          fill="none" stroke="${openStroke}" stroke-width="2" />
+
+                    <!-- Feuille débitée (chevauchant les 4 règles : +3 cm/côté L, +2,5 cm/côté l) -->
+                    <rect x="${dX}" y="${dY}" width="${dW}" height="${dH}"
+                          fill="rgba(16, 185, 129, 0.06)" stroke="#10b981" stroke-width="1.6" stroke-dasharray="6 3" rx="2" />
+
+                    <!-- Bloc Moule centré dans l'ouverture (laisse voir le jeu de tolérance 0-6 mm) -->
                     <rect x="${mX}" y="${mY}" width="${mW}" height="${mH}"
-                          fill="${mFill}" stroke="${mStroke}" stroke-width="2.2" rx="3" />
+                          fill="rgba(245, 158, 11, 0.18)" stroke="#f59e0b" stroke-width="1.6" rx="2" />
 
-                    <!-- Axes centraux du moule -->
-                    <line x1="${centerX}" y1="${mY + 4}" x2="${centerX}" y2="${mY + mH - 4}"
-                          stroke="${mStroke}" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 3" />
-                    <line x1="${mX + 4}" y1="${centerY}" x2="${mX + mW - 4}" y2="${centerY}"
-                          stroke="${mStroke}" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="3 3" />
-
-                    <!-- Cartouche cotes du moule -->
-                    <rect x="${centerX - 82}" y="${centerY - 17}" width="164" height="34" rx="5"
-                          fill="#0b0e14" fill-opacity="0.9" stroke="${mStroke}" stroke-width="1" />
-                    <text x="${centerX}" y="${centerY - 2}" fill="#f1f5f9" font-family="sans-serif" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.6">
-                        MOULE
+                    <!-- Cartouche central des cotes -->
+                    <rect x="${centerX - 102}" y="${centerY - 24}" width="204" height="48" rx="6"
+                          fill="#0b0e14" fill-opacity="0.92" stroke="${openStroke}" stroke-width="1" />
+                    <text x="${centerX}" y="${centerY - 8}" fill="#f1f5f9" font-family="monospace" font-size="10" font-weight="700" text-anchor="middle">
+                        Ouv. plaque : ${formatVal(ouvL_mm)} × ${formatVal(ouvW_mm)} ${currentUnit}
                     </text>
-                    <text x="${centerX}" y="${centerY + 11}" fill="${mStroke}" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
-                        ${formatVal(moldL_mm)} × ${formatVal(moldW_mm)} ${currentUnit}
+                    <text x="${centerX}" y="${centerY + 5}" fill="#fbbf24" font-family="monospace" font-size="9.5" font-weight="600" text-anchor="middle">
+                        Moule : ${formatVal(moldL_mm)} × ${formatVal(moldW_mm)} ${currentUnit}
+                    </text>
+                    <text x="${centerX}" y="${centerY + 18}" fill="#10b981" font-family="monospace" font-size="9.5" font-weight="700" text-anchor="middle">
+                        Débit : ${formatVal(debitL_mm)} × ${formatVal(debitW_mm)} ${currentUnit}
                     </text>
 
-                    <!-- Flèche marge droite (si moule < MAX) -->
-                    ${remSideL > 0 ? `
-                        <line x1="${mX + mW}" y1="${centerY}" x2="${pMaxX + pMaxW}" y2="${centerY}"
-                              stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" />
-                        <text x="${pMaxX + pMaxW + 7}" y="${centerY + 4}" fill="#cbd5e1" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="start">
-                            +${formatVal(remSideL)}${currentUnit}
-                        </text>
-                    ` : ''}
-
-                    <!-- Flèche marge basse (si moule < MAX) -->
-                    ${remSideW > 0 ? `
-                        <line x1="${centerX}" y1="${mY + mH}" x2="${centerX}" y2="${pMaxY + pMaxH}"
-                              stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 2" />
-                        <text x="${centerX}" y="${pMaxY + pMaxH + 15}" fill="#cbd5e1" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
-                            Marge bord : +${formatVal(remSideW)} ${currentUnit}
-                        </text>
-                    ` : ''}
+                    <!-- Cote Feuille débitée (Haut) -->
+                    <text x="${centerX}" y="${Math.max(16, dY - 6)}" fill="#10b981" font-family="monospace" font-size="10.5" font-weight="700" text-anchor="middle">
+                        Feuille débitée : ${formatVal(debitL_mm)} × ${formatVal(debitW_mm)} ${currentUnit}
+                    </text>
                 `;
             } else {
-                moldSvg = `
-                    <text x="${centerX}" y="${centerY + 4}" fill="#64748b" font-family="sans-serif" font-size="12" font-weight="600" text-anchor="middle">
-                        Gabarit ${plaque.nom} (${formatVal(plaque.minL)}×${formatVal(plaque.minW)} à ${formatVal(plaque.maxL)}×${formatVal(plaque.maxW)} ${currentUnit})
+                dynamicOverlaySvg = `
+                    <!-- Contour MAX de la plaque sélectionnée -->
+                    <rect x="${openX}" y="${openY}" width="${openW}" height="${openH}"
+                          fill="none" stroke="${plaque.color}" stroke-width="2" />
+                    <text x="${centerX}" y="${centerY + 4}" fill="#94a3b8" font-family="sans-serif" font-size="11.5" font-weight="600" text-anchor="middle">
+                        Plaque ${plaque.nom} — Ouverture MAX : ${formatVal(plaque.maxL)} × ${formatVal(plaque.maxW)} ${currentUnit}
                     </text>
                 `;
             }
@@ -1406,40 +1777,40 @@
                 <!-- Fond uni sombre sans grille -->
                 <rect width="${vbW}" height="${vbH}" fill="#080a0f" rx="8" />
 
-                <!-- Cadre repère absolu 3000 x 2000 mm -->
-                <rect x="${refX}" y="${refY}" width="${refW}" height="${refH}"
-                      fill="none" stroke="#1e293b" stroke-width="1" stroke-dasharray="2 4" rx="2" />
+                <!-- Fond de l'ouverture centrale -->
+                <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}" fill="#0d111a" />
 
-                <!-- Contour MAX de la plaque sélectionnée -->
-                <rect x="${pMaxX}" y="${pMaxY}" width="${pMaxW}" height="${pMaxH}"
-                      fill="#131722" stroke="${plaque.color}" stroke-width="2" rx="4" />
+                <!-- LES 4 RÈGLES COULISSANTES EN MOULINETTE (PINWHEEL) -->
+                <!-- 1. Règle Gauche (verticale pleine hauteur) -->
+                <rect x="${tableX}" y="${tableY}" width="${barLeftW}" height="${tableH}"
+                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
+                ${barLeftW > 10 ? `<rect x="${tableX + 3}" y="${tableY + 3}" width="${barLeftW - 6}" height="${tableH - 6}"
+                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
 
-                <!-- Cote MAX Longueur (Haut) -->
-                <line x1="${pMaxX}" y1="${pMaxY - 12}" x2="${pMaxX + pMaxW}" y2="${pMaxY - 12}" stroke="#64748b" stroke-width="1" />
-                <line x1="${pMaxX}" y1="${pMaxY - 16}" x2="${pMaxX}" y2="${pMaxY - 8}" stroke="#64748b" stroke-width="1" />
-                <line x1="${pMaxX + pMaxW}" y1="${pMaxY - 16}" x2="${pMaxX + pMaxW}" y2="${pMaxY - 8}" stroke="#64748b" stroke-width="1" />
-                <text x="${centerX}" y="${pMaxY - 17}" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle">
-                    MAX ${plaque.nom} : ${formatVal(plaque.maxL)} ${currentUnit}
-                </text>
+                <!-- 2. Règle Haut (horizontale de openX jusqu'au bord droit) -->
+                <rect x="${openX}" y="${tableY}" width="${barTopW}" height="${barTopH}"
+                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
+                ${barTopH > 10 ? `<rect x="${openX + 3}" y="${tableY + 3}" width="${barTopW - 6}" height="${barTopH - 6}"
+                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
 
-                <!-- Cote MAX Largeur (Gauche) -->
-                <line x1="${pMaxX - 12}" y1="${pMaxY}" x2="${pMaxX - 12}" y2="${pMaxY + pMaxH}" stroke="#64748b" stroke-width="1" />
-                <line x1="${pMaxX - 16}" y1="${pMaxY}" x2="${pMaxX - 8}" y2="${pMaxY}" stroke="#64748b" stroke-width="1" />
-                <line x1="${pMaxX - 16}" y1="${pMaxY + pMaxH}" x2="${pMaxX - 8}" y2="${pMaxY + pMaxH}" stroke="#64748b" stroke-width="1" />
-                <text x="${pMaxX - 20}" y="${centerY}" fill="#e2e8f0" font-family="monospace" font-size="11" font-weight="700" text-anchor="middle"
-                      transform="rotate(-90, ${pMaxX - 20}, ${centerY})">
-                    MAX : ${formatVal(plaque.maxW)} ${currentUnit}
-                </text>
+                <!-- 3. Règle Droite (verticale de openY jusqu'au bord bas) -->
+                <rect x="${openX + openW}" y="${openY}" width="${barRightW}" height="${barRightH}"
+                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
+                ${barRightW > 10 ? `<rect x="${openX + openW + 3}" y="${openY + 3}" width="${barRightW - 6}" height="${barRightH - 6}"
+                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
 
-                <!-- Zone MIN de la plaque (pointillés ambre) -->
-                <rect x="${pMinX}" y="${pMinY}" width="${pMinW}" height="${pMinH}"
-                      fill="none" stroke="#f59e0b" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="6 4" rx="2" />
-                <text x="${pMinX + 6}" y="${pMinY + pMinH - 6}" fill="#fbbf24" font-family="monospace" font-size="9.5" font-weight="700">
-                    MIN ${formatVal(plaque.minL)}×${formatVal(plaque.minW)}
-                </text>
+                <!-- 4. Règle Bas (horizontale du bord gauche jusqu'à openX + openW) -->
+                <rect x="${tableX}" y="${openY + openH}" width="${barBottomW}" height="${barBottomH}"
+                      fill="#1e2430" stroke="#080a0f" stroke-width="2" />
+                ${barBottomH > 10 ? `<rect x="${tableX + 3}" y="${openY + openH + 3}" width="${barBottomW - 6}" height="${barBottomH - 6}"
+                      fill="none" stroke="#475569" stroke-width="1" stroke-dasharray="3 3" />` : ''}
 
-                <!-- Moule & Cotes -->
-                ${moldSvg}
+                <!-- Cadre extérieur rigide de la table (3000 × 2000 mm) -->
+                <rect x="${tableX}" y="${tableY}" width="${tableW}" height="${tableH}"
+                      fill="none" stroke="#334155" stroke-width="2" rx="2" />
+
+                <!-- Superposition dynamique : Ouverture, Feuille débitée et Moule -->
+                ${dynamicOverlaySvg}
             `;
         }
 
